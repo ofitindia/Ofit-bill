@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b35">
+<title>Garg Tailor - Bill Generator & Report</title>
+<style>
+:root{--green:#173b35;--gold:#c79b48;--paper:#fff;--ink:#17211f;--muted:#66736f;--line:#dce4e0;--bg:#eef2ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Devanagari",sans-serif;color:var(--ink);padding:16px}
+.wrap{max-width:850px;margin:auto}.top{background:var(--green);color:white;padding:22px;border-radius:16px 16px 0 0;text-align:center}
+.top .brand{font-size:27px;font-weight:800;letter-spacing:1px}.top .sub{color:#e5d3a8;margin-top:5px;font-size:13px;letter-spacing:2px}
+.panel{background:white;padding:20px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;box-shadow:0 8px 28px #173b3512}
+h2{font-size:16px;color:var(--green);margin:22px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #cfd9d4;border-radius:8px;font:inherit;background:#fff;color:var(--ink);min-width:0}
+textarea{resize:vertical;min-height:65px}.items{width:100%;border-collapse:collapse}.items th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;background:#f4f7f5;padding:9px 5px}.items td{padding:6px 3px;border-bottom:1px solid var(--line)}.items input{padding:9px 6px}.items .desc{min-width:110px}.items .qty{width:60px}.items .rate{width:85px}.amount{white-space:nowrap;text-align:right;font-weight:700;font-size:13px;padding-right:5px!important}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:9px;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--green);color:white}.gold{background:var(--gold);color:#211909}.light{background:#edf3ef;color:var(--green);border:1px solid var(--line)}.danger{background:#fff0ee;color:#a33125;padding:8px 10px}
+.summary{max-width:360px;margin:16px 0 0 auto;background:#f7f9f7;padding:14px;border-radius:10px}.sumrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px}.sumrow.total{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-weight:800;font-size:19px;color:var(--green)}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+
+/* Custom Date Picker Wrapper (Shows DD-MM-YYYY visually + native calendar picker) */
+.date-box{position:relative;display:flex;align-items:center;border:1px solid #cfd9d4;border-radius:8px;background:#fff;padding:11px;min-height:43px}
+.date-box .date-display{flex:1;font-size:inherit;color:var(--ink)}
+.date-box .date-display.empty{color:#8e9995}
+.date-box .cal-icon{font-size:15px;color:var(--green);margin-left:6px;pointer-events:none}
+.date-box input[type="date"], .date-box input[type="month"]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0}
+
+/* Navigation Tabs */
+.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:2px solid var(--line);padding-bottom:10px}
+.tab-btn{flex:1;padding:11px;border:1px solid var(--line);background:#f7f9f7;color:var(--ink);font-weight:700;border-radius:9px;cursor:pointer;font-size:14px}
+.tab-btn.active{background:var(--green);color:white;border-color:var(--green)}
+
+/* Report Cards */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat-card{background:#f7f9f7;border:1px solid var(--line);padding:12px;border-radius:10px;text-align:center}
+.stat-card .lbl{font-size:11px;color:var(--muted)}
+.stat-card .val{font-size:17px;font-weight:800;color:var(--green);margin-top:4px}
+.stat-card.due .val{color:#a33125}
+.rep-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.rep-table th{background:#f4f7f5;color:var(--muted);padding:9px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.rep-table td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.badge{padding:3px 7px;border-radius:6px;font-size:11px;font-weight:700}
+.badge.paid{background:#e4f4ea;color:#173b35}
+.badge.pend{background:#fff0ee;color:#a33125}
+
+/* Lock Screen */
+#lockScreen{position:fixed;inset:0;background:var(--green);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.lock-box{background:white;padding:26px;border-radius:16px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 35px #00000040}
+.lock-box h3{margin:0 0 6px;color:var(--green);font-size:21px}
+.lock-box p{margin:0 0 16px;font-size:13px;color:var(--muted)}
+
+@media(max-width:560px){body{padding:8px}.panel{padding:13px}.grid{grid-template-columns:1fr 1fr;gap:9px}.stat-grid{grid-template-columns:1fr 1fr}.items th{font-size:10px}.items input{font-size:12px}.items .desc{min-width:92px}.items .qty{width:48px}.items .rate{width:67px}.btn{flex:1 1 45%;padding:12px 8px}}
+@media print{
+  body{padding:0;background:white}
+  .wrap{max-width:none}
+  .top{border-radius:0;padding:14px}
+  .panel{box-shadow:none;border:0;padding:12px}
+  .no-print,.btnrow,.remove-col,.tabs,#lockScreen,.cal-icon{display:none!important}
+  input,textarea,.date-box{border:0!important;padding:2px!important;background:transparent!important;appearance:none}
+  h2{margin-top:14px}
+  .items th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .footer{margin-top:10px}
+}
+</style>
+</head>
+<body>
+
+<!-- Password Lock Screen -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <h3>GARG TAILOR</h3>
+    <p id="lockMsg">बिल सिस्टम खोलने के लिए पासवर्ड दर्ज करें</p>
+    <input id="passInput" type="password" placeholder="पासवर्ड डालें" style="text-align:center;font-size:16px;margin-bottom:12px" onkeydown="if(event.key==='Enter')unlockApp()">
+    <button type="button" class="btn primary" style="width:100%" onclick="unlockApp()">लॉगिन करें</button>
+    <div id="lockErr" style="color:#a33125;font-size:12px;margin-top:8px;display:none">गलत पासवर्ड! कृपया फिर से कोशिश करें।</div>
+  </div>
+</div>
+
+<div class="wrap" id="mainApp" style="display:none">
+<header class="top">
+<div id="logoPreview" style="display:none;margin-bottom:8px"><img id="logoImage" alt="दुकान का लोगो" style="max-width:86px;max-height:70px;object-fit:contain;background:white;border-radius:8px;padding:4px"></div>
+<div class="brand" id="shopTitle">GARG TAILOR</div>
+<div class="sub">TAILOR &amp; SELECTION</div>
+<div id="shopAddressView" style="font-size:12px;margin-top:8px"></div>
+<div id="shopPhoneView" style="font-size:12px;margin-top:3px"></div>
+<div style="font-size:12px;margin-top:12px" id="headerDocType">BILL / रसीद</div>
+</header>
+
+<main class="panel">
+<!-- Tabs -->
+<div class="tabs no-print">
+  <button type="button" class="tab-btn active" id="tabBillBtn" onclick="switchTab('bill')">🧾 नया / एडिट बिल</button>
+  <button type="button" class="tab-btn" id="tabRepBtn" onclick="switchTab('report')">📊 बिक्री रिपोर्ट (दिन / महीना)</button>
+</div>
+
+<!-- TAB 1: BILL GENERATOR -->
+<div id="billSection">
+  <div class="no-print" style="background:#f7f9f7;padding:12px;border-radius:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong style="color:var(--green);font-size:14px">दुकान की जानकारी व सुरक्षा</strong>
+      <button type="button" class="btn light" style="padding:5px 10px;font-size:12px" onclick="changePassword()">🔑 पासवर्ड बदलें</button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div class="field"><label>दुकान का नाम</label><input id="shopName" value="Garg Tailor" placeholder="दुकान का नाम"></div>
+      <div class="field"><label>दुकान का मोबाइल नंबर</label><input id="shopPhone" type="tel" placeholder="मोबाइल नंबर"></div>
+      <div class="field" style="grid-column:1/-1"><label>दुकान का पता</label><input id="shopAddress" placeholder="दुकान का पूरा पता"></div>
+      <div class="field" style="grid-column:1/-1"><label>लोगो (वैकल्पिक)</label><input id="logoFile" type="file" accept="image/*"></div>
+    </div>
+    <div class="note">दुकान की जानकारी और सभी बिल इसी ब्राउज़र में सुरक्षित रहेंगे।</div>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+   <div class="field"><label>बिल नंबर (बदला जा सकता है)</label><input id="billNo" placeholder="जैसे GT-0001"></div>
+   <div class="field">
+     <label>तारीख (चुनने के लिए क्लिक करें)</label>
+     <div class="date-box" onclick="openPicker('date')">
+       <span class="date-display" id="dateView">DD-MM-YYYY</span>
+       <span class="cal-icon">📅</span>
+       <input id="date" type="date" onchange="syncDateDisplay('date','dateView')">
+     </div>
+   </div>
+   <div class="field"><label>नाम</label><input id="customer" placeholder="नाम"></div>
+   <div class="field"><label>मोबाइल नंबर (WhatsApp)</label><input id="phone" type="tel" inputmode="tel" placeholder="10 अंकों का नंबर"></div>
+  </div>
+
+  <h2>सिलाई / काम का विवरण</h2>
+  <div style="overflow-x:auto">
+  <table class="items"><thead><tr><th>काम / कपड़े का नाम</th><th>नग</th><th>रेट ₹</th><th style="text-align:right">रकम ₹</th><th class="remove-col"></th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+  <div class="btnrow no-print"><button type="button" class="btn light" onclick="addRow()">＋ सामान / काम जोड़ें</button></div>
+
+  <div class="summary">
+   <div class="sumrow total"><span>कुल रकम</span><span id="grand">₹0.00</span></div>
+   <div class="sumrow"><span>एडवांस मिला (₹)</span><input id="advance" type="number" min="0" value="0" style="width:105px;text-align:right;padding:6px" oninput="calculate()"></div>
+   <div class="sumrow" style="font-weight:800;color:#a33125"><span>बाकी रकम</span><span id="balance">₹0.00</span></div>
+  </div>
+
+  <h2>डिलीवरी और अन्य जानकारी</h2>
+  <div class="grid">
+   <div class="field">
+     <label>डिलीवरी की तारीख (चुनने के लिए क्लिक करें)</label>
+     <div class="date-box" onclick="openPicker('delivery')">
+       <span class="date-display empty" id="deliveryView">तारीख चुनें</span>
+       <span class="cal-icon">📅</span>
+       <input id="delivery" type="date" onchange="syncDateDisplay('delivery','deliveryView')">
+     </div>
+   </div>
+   <div class="field"><label>पेमेंट का तरीका</label><input id="payment" placeholder="Cash / UPI"></div>
+  </div>
+  <div class="field" style="margin-top:12px"><label>नोट / खास निर्देश</label><textarea id="notes" placeholder="जैसे: फिटिंग, डिजाइन, कपड़ा नाम का है आदि"></textarea></div>
+
+  <div class="btnrow no-print">
+   <button type="button" class="btn primary" onclick="saveAndWhatsApp()">💾 सेव करें व WhatsApp पर भेजें</button>
+   <button type="button" class="btn gold" onclick="saveAndPrint()">💾 सेव करें व PDF / प्रिंट</button>
+   <button type="button" class="btn light" onclick="saveBillOnly()">💾 सिर्फ सेव करें</button>
+   <button type="button" class="btn light" onclick="newBill()">＋ नया बिल</button>
+  </div>
+  <p class="note no-print"><strong>नोट:</strong> WhatsApp, Print या 'सिर्फ सेव करें' दबाते ही यह बिल अपने आप आपकी रिपोर्ट में जुड़ जाएगा।</p>
+</div>
+
+<!-- TAB 2: SALES REPORT -->
+<div id="reportSection" style="display:none">
+  <div class="no-print" style="background:#f7f9f7;padding:12px;border-radius:10px">
+    <strong style="color:var(--green);font-size:14px">रिपोर्ट फ़िल्टर चुनें</strong>
+    <div class="grid" style="margin-top:10px;grid-template-columns:1fr 1fr 1fr">
+      <div class="field">
+        <label>रिपोर्ट का प्रकार</label>
+        <select id="repType" onchange="toggleFilterInputs();renderReport()">
+          <option value="day">दिन के हिसाब से (Daily)</option>
+          <option value="month" selected>महीने के हिसाब से (Monthly)</option>
+          <option value="all">अब तक के सभी बिल (All)</option>
+        </select>
+      </div>
+      <div class="field" id="dayFilterBox" style="display:none">
+        <label>तारीख चुनें</label>
+        <div class="date-box" onclick="openPicker('repDate')">
+          <span class="date-display" id="repDateView">DD-MM-YYYY</span>
+          <span class="cal-icon">📅</span>
+          <input type="date" id="repDate" onchange="syncDateDisplay('repDate','repDateView');renderReport()">
+        </div>
+      </div>
+      <div class="field" id="monthFilterBox">
+        <label>महीना चुनें</label>
+        <div class="date-box" onclick="openPicker('repMonth')">
+          <span class="date-display" id="repMonthView">MM-YYYY</span>
+          <span class="cal-icon">📅</span>
+          <input type="month" id="repMonth" onchange="syncMonthDisplay('repMonth','repMonthView');renderReport()">
+        </div>
+      </div>
+      <div class="field">
+        <label>नाम / बिल नंबर खोजें</label>
+        <input type="text" id="repSearch" placeholder="नाम या GT-0001" oninput="renderReport()">
+      </div>
+    </div>
+    <div class="btnrow" style="margin-top:10px">
+      <button type="button" class="btn gold" onclick="window.print()">🖨️ रिपोर्ट प्रिंट / PDF</button>
+      <button type="button" class="btn light" onclick="exportBackup()">⬇️ बैकअप डाउनलोड (JSON)</button>
+      <button type="button" class="btn light" onclick="document.getElementById('importFile').click()">⬆️ बैकअप रिस्टोर</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(this)">
+    </div>
+  </div>
+
+  <h2 id="repHeading">मासिक बिक्री रिपोर्ट</h2>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="lbl">कुल बिल</div><div class="val" id="statCount">0</div></div>
+    <div class="stat-card"><div class="lbl">कुल बिक्री (रकम)</div><div class="val" id="statTotal">₹0</div></div>
+    <div class="stat-card"><div class="lbl">कुल जमा (एडवांस)</div><div class="val" id="statPaid">₹0</div></div>
+    <div class="stat-card due"><div class="lbl">कुल बाकी रकम</div><div class="val" id="statDue">₹0</div></div>
+  </div>
+
+  <div style="overflow-x:auto">
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th>बिल नं.</th>
+          <th>तारीख</th>
+          <th>नाम</th>
+          <th>कुल रकम</th>
+          <th>जमा</th>
+          <th>बाकी</th>
+          <th class="no-print">एक्शन</th>
+        </tr>
+      </thead>
+      <tbody id="repRows"></tbody>
+    </table>
+  </div>
+  <div id="noRepMsg" style="text-align:center;color:var(--muted);padding:20px;display:none">इस तारीख/महीने में कोई बिल रिकॉर्ड नहीं मिला।</div>
+</div>
+
+<div class="footer"><span id="footerShopName">Garg Tailor</span> की तरफ से धन्यवाद! 🙏<br>कृपया अपनी रसीद संभालकर रखें।</div>
+</main></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+(Number(n)||0).toFixed(2);
+const DEFAULT_PASS = 'garg1234';
+
+// --- DATE PICKER & DD-MM-YYYY FORMATTER ---
+function formatISOToDDMMYYYY(iso){
+  if(!iso) return '';
+  if(iso.length === 10 && iso[4] === '-'){
+    const p = iso.split('-');
+    return `${p[2]}-${p[1]}-${p[0]}`;
+  }
+  return iso;
+}
+function formatDDMMYYYYToISO(dmy){
+  if(!dmy) return '';
+  if(dmy.length === 10 && dmy[2] === '-'){
+    const p = dmy.split('-');
+    return `${p[2]}-${p[1]}-${p[0]}`;
+  }
+  return dmy;
+}
+function formatYYYYMMToMMYYYY(ym){
+  if(!ym) return '';
+  if(ym.length === 7 && ym[4] === '-'){
+    const p = ym.split('-');
+    return `${p[1]}-${p[0]}`;
+  }
+  return ym;
+}
+function openPicker(inputId){
+  const el = $(inputId);
+  if(el && typeof el.showPicker === 'function'){
+    try{ el.showPicker(); }catch(e){}
+  }
+}
+function syncDateDisplay(inputId, viewId){
+  const val = $(inputId).value;
+  const view = $(viewId);
+  if(val){
+    view.textContent = formatISOToDDMMYYYY(val);
+    view.classList.remove('empty');
+  } else {
+    view.textContent = 'तारीख चुनें';
+    view.classList.add('empty');
+  }
+}
+function syncMonthDisplay(inputId, viewId){
+  const val = $(inputId).value;
+  const view = $(viewId);
+  if(val){
+    view.textContent = formatYYYYMMToMMYYYY(val);
+    view.classList.remove('empty');
+  } else {
+    view.textContent = 'महीना चुनें';
+    view.classList.add('empty');
+  }
+}
+function getTodayISO(){
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+
+// --- PASSWORD PROTECTION ---
+function getPass(){ return localStorage.getItem('gargTailorPass') || DEFAULT_PASS; }
+function unlockApp(){
+  const val = $('passInput').value;
+  if(val === getPass()){
+    sessionStorage.setItem('gargTailorUnlocked', '1');
+    $('lockScreen').style.display = 'none';
+    $('mainApp').style.display = 'block';
+    $('lockErr').style.display = 'none';
+  } else {
+    $('lockErr').style.display = 'block';
+  }
+}
+function changePassword(){
+  const oldP = prompt('पुराना पासवर्ड दर्ज करें (डिफ़ॉल्ट: garg1234):');
+  if(oldP === null) return;
+  if(oldP !== getPass()){ alert('पुराना पासवर्ड गलत है!'); return; }
+  const newP = prompt('नया पासवर्ड दर्ज करें (कम से कम 4 अक्षर):');
+  if(!newP || newP.trim().length < 4){ alert('पासवर्ड कम से कम 4 अक्षरों का होना चाहिए।'); return; }
+  localStorage.setItem('gargTailorPass', newP.trim());
+  alert('पासवर्ड सफलतापूर्वक बदल दिया गया है! नया पासवर्ड: ' + newP.trim());
+}
+
+// --- TABS ---
+function switchTab(tab){
+  if(tab === 'bill'){
+    $('billSection').style.display = 'block';
+    $('reportSection').style.display = 'none';
+    $('tabBillBtn').classList.add('active');
+    $('tabRepBtn').classList.remove('active');
+    $('headerDocType').textContent = 'BILL / रसीद';
+  } else {
+    $('billSection').style.display = 'none';
+    $('reportSection').style.display = 'block';
+    $('tabBillBtn').classList.remove('active');
+    $('tabRepBtn').classList.add('active');
+    $('headerDocType').textContent = 'SALES REPORT / बिक्री रिपोर्ट';
+    renderReport();
+  }
+}
+
+// --- BILL ROWS & CALCULATION ---
+function addRow(desc='',qty=1,rate=''){
+ const tr=document.createElement('tr');
+ tr.innerHTML=`<td><input class="desc" placeholder="जैसे पैंट सिलाई" value="${String(desc).replace(/"/g,'&quot;')}" aria-label="काम का नाम"></td><td><input class="qty" type="number" min="0" step="1" value="${qty}" oninput="calculate()" aria-label="नग"></td><td><input class="rate" type="number" min="0" step="0.01" value="${rate}" placeholder="0" oninput="calculate()" aria-label="रेट"></td><td class="amount">₹0.00</td><td class="remove-col"><button type="button" class="btn danger" onclick="this.closest('tr').remove();calculate()" aria-label="हटाएं">×</button></td>`;
+ $('rows').appendChild(tr);tr.querySelector('.desc').addEventListener('input',calculate);calculate();
+}
+function calculate(){
+ let grand=0;
+ [...$('rows').rows].forEach(tr=>{let q=Number(tr.querySelector('.qty').value)||0,r=Number(tr.querySelector('.rate').value)||0,a=q*r;grand+=a;tr.querySelector('.amount').textContent=money(a)});
+ let advance=Math.max(0,Number($('advance').value)||0);
+ $('grand').textContent=money(grand);
+ $('balance').textContent=money(Math.max(0,grand-advance));
+ return { grand, advance, balance: Math.max(0, grand-advance) };
+}
+
+// --- SAVE BILL TO HISTORY (FOR REPORTS) ---
+function getSavedBills(){
+  try { return JSON.parse(localStorage.getItem('gargTailorHistory') || '[]'); }
+  catch(e){ return []; }
+}
+function saveCurrentBillToHistory(silent=false){
+  const calc = calculate();
+  const items = [...$('rows').rows].map(tr => ({
+    desc: tr.querySelector('.desc').value.trim(),
+    qty: Number(tr.querySelector('.qty').value) || 0,
+    rate: Number(tr.querySelector('.rate').value) || 0
+  })).filter(it => it.desc || it.rate > 0);
+
+  if(items.length === 0 && calc.grand === 0){
+    if(!silent) alert('कृपया पहले सिलाई / काम का विवरण और रेट भरें।');
+    return false;
+  }
+
+  const billNoVal = $('billNo').value.trim();
+  if(!billNoVal){
+    if(!silent) alert('कृपया बिल नंबर दर्ज करें।');
+    return false;
+  }
+
+  const billDateDDMMYYYY = formatISOToDDMMYYYY($('date').value || getTodayISO());
+  const delivDateDDMMYYYY = formatISOToDDMMYYYY($('delivery').value);
+
+  const billObj = {
+    billNo: billNoVal,
+    date: billDateDDMMYYYY,
+    customer: $('customer').value.trim() || 'नाम',
+    phone: $('phone').value.trim(),
+    items: items,
+    grand: calc.grand,
+    advance: calc.advance,
+    balance: calc.balance,
+    delivery: delivDateDDMMYYYY,
+    payment: $('payment').value.trim(),
+    notes: $('notes').value.trim()
+  };
+
+  let history = getSavedBills();
+  const idx = history.findIndex(b => b.billNo === billObj.billNo);
+  if(idx >= 0) history[idx] = billObj;
+  else history.unshift(billObj);
+
+  localStorage.setItem('gargTailorHistory', JSON.stringify(history));
+  if(!silent) alert('बिल ' + billObj.billNo + ' सुरक्षित सेव हो गया है! आप इसे बिक्री रिपोर्ट में देख सकते हैं।');
+  return true;
+}
+
+function saveBillOnly(){ saveCurrentBillToHistory(false); }
+function saveAndWhatsApp(){
+  saveCurrentBillToHistory(true);
+  shareWhatsApp();
+}
+function saveAndPrint(){
+  saveCurrentBillToHistory(true);
+  window.print();
+}
+
+function billText(){
+ calculate();
+ const shop=$('shopName').value.trim()||'Garg Tailor';
+ const dateStr = formatISOToDDMMYYYY($('date').value);
+ const delivStr = formatISOToDDMMYYYY($('delivery').value);
+ const lines=[...$('rows').rows].map((tr,i)=>{let d=tr.querySelector('.desc').value||'काम';let q=Number(tr.querySelector('.qty').value)||0,r=Number(tr.querySelector('.rate').value)||0;return `${i+1}. ${d} — ${q} नग × ${money(r)} = ${money(q*r)}`});
+ return `*${shop}*\n${$('shopAddress').value?'पता: '+$('shopAddress').value+'\n':''}${$('shopPhone').value?'मोबाइल न.: '+$('shopPhone').value+'\n':''}*सिलाई बिल / रसीद*\nबिल नंबर: ${$('billNo').value}\nतारीख: ${dateStr}\nनाम: ${$('customer').value||'-'}\n\n*काम का विवरण:*\n${lines.join('\n')}\n\n*कुल रकम: ${$('grand').textContent}*\nएडवांस: ${money($('advance').value)}\n*बाकी रकम: ${$('balance').textContent}*\nडिलीवरी: ${delivStr||'-'}\nपेमेंट: ${$('payment').value||'-'}\n${$('notes').value?'नोट: '+$('notes').value+'\n':''}\n${shop} की तरफ से धन्यवाद! 🙏`;
+}
+function shareWhatsApp(){
+ const phone=$('phone').value.replace(/\D/g,'');const text=encodeURIComponent(billText());
+ let url='https://wa.me/'+(phone?((phone.length===10?'91':'')+phone):'')+'?text='+text;
+ window.open(url,'_blank');
+}
+function newBill(){
+ if(!confirm('नया बिल शुरू करें? (ध्यान दें: अगर मौजूदा बिल सेव नहीं किया है तो पहले सेव कर लें)'))return;
+ $('rows').innerHTML='';addRow();$('customer').value='';$('phone').value='';$('advance').value=0;$('payment').value='';$('notes').value='';
+ $('date').value = getTodayISO();
+ syncDateDisplay('date', 'dateView');
+ $('delivery').value = '';
+ syncDateDisplay('delivery', 'deliveryView');
+ nextBill();
+}
+function loadCurrentBill(){
+ let n=Number(localStorage.getItem('gargTailorBill')||1);
+ localStorage.setItem('gargTailorBill',n);
+ $('billNo').value='GT-'+String(n).padStart(4,'0');
+}
+function nextBill(){
+ let n=Number(localStorage.getItem('gargTailorBill')||1)+1;
+ localStorage.setItem('gargTailorBill',n);
+ $('billNo').value='GT-'+String(n).padStart(4,'0');
+}
+
+// --- REPORTS LOGIC ---
+function toggleFilterInputs(){
+  const t = $('repType').value;
+  $('dayFilterBox').style.display = (t === 'day') ? 'block' : 'none';
+  $('monthFilterBox').style.display = (t === 'month') ? 'block' : 'none';
+}
+function renderReport(){
+  const t = $('repType').value;
+  const selDateDDMMYYYY = formatISOToDDMMYYYY($('repDate').value);
+  const selMonthMMYYYY = formatYYYYMMToMMYYYY($('repMonth').value);
+  const q = $('repSearch').value.trim().toLowerCase();
+  const all = getSavedBills();
+
+  let filtered = all.filter(b => {
+    const bDateDMY = formatISOToDDMMYYYY(b.date || '');
+    if(t === 'day' && selDateDDMMYYYY && bDateDMY !== selDateDDMMYYYY) return false;
+    if(t === 'month' && selMonthMMYYYY){
+      const parts = bDateDMY.split('-');
+      const bMonth = parts.length === 3 ? `${parts[1]}-${parts[2]}` : '';
+      if(bMonth !== selMonthMMYYYY) return false;
+    }
+    if(q && !(b.customer.toLowerCase().includes(q) || b.billNo.toLowerCase().includes(q) || (b.phone||'').includes(q))) return false;
+    return true;
+  });
+
+  if(t === 'day') $('repHeading').textContent = 'दैनिक बिक्री रिपोर्ट (' + (selDateDDMMYYYY || 'आज') + ')';
+  else if(t === 'month') $('repHeading').textContent = 'मासिक बिक्री रिपोर्ट (' + (selMonthMMYYYY || 'इस महीने') + ')';
+  else $('repHeading').textContent = 'संपूर्ण बिक्री रिपोर्ट (सभी बिल)';
+
+  let totSales = 0, totPaid = 0, totDue = 0;
+  const tbody = $('repRows');
+  tbody.innerHTML = '';
+
+  filtered.forEach(b => {
+    totSales += Number(b.grand) || 0;
+    totPaid += Number(b.advance) || 0;
+    totDue += Number(b.balance) || 0;
+
+    const tr = document.createElement('tr');
+    const dueBadge = b.balance > 0 ? `<span class="badge pend">${money(b.balance)}</span>` : `<span class="badge paid">चुक्ता</span>`;
+    tr.innerHTML = `
+      <td><strong>${b.billNo}</strong></td>
+      <td>${formatISOToDDMMYYYY(b.date) || '-'}</td>
+      <td>${b.customer}<br><span style="font-size:11px;color:var(--muted)">${b.phone || ''}</span></td>
+      <td><strong>${money(b.grand)}</strong></td>
+      <td>${money(b.advance)}</td>
+      <td>${dueBadge}</td>
+      <td class="no-print" style="white-space:nowrap">
+        <button type="button" class="btn light" style="padding:5px 8px;font-size:12px" onclick="loadBillForEdit('${b.billNo}')">खोलें</button>
+        <button type="button" class="btn danger" style="padding:5px 8px;font-size:12px" onclick="deleteBill('${b.billNo}')">×</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  $('statCount').textContent = filtered.length;
+  $('statTotal').textContent = money(totSales);
+  $('statPaid').textContent = money(totPaid);
+  $('statDue').textContent = money(totDue);
+  $('noRepMsg').style.display = filtered.length === 0 ? 'block' : 'none';
+}
+
+function loadBillForEdit(billNo){
+  const b = getSavedBills().find(x => x.billNo === billNo);
+  if(!b) return;
+  $('billNo').value = b.billNo;
+  $('date').value = formatDDMMYYYYToISO(b.date || '');
+  syncDateDisplay('date', 'dateView');
+  $('customer').value = b.customer;
+  $('phone').value = b.phone || '';
+  $('advance').value = b.advance || 0;
+  $('delivery').value = formatDDMMYYYYToISO(b.delivery || '');
+  syncDateDisplay('delivery', 'deliveryView');
+  $('payment').value = b.payment || '';
+  $('notes').value = b.notes || '';
+  $('rows').innerHTML = '';
+  if(b.items && b.items.length){
+    b.items.forEach(it => addRow(it.desc, it.qty, it.rate));
+  } else {
+    addRow();
+  }
+  calculate();
+  switchTab('bill');
+}
+
+function deleteBill(billNo){
+  if(!confirm('क्या आप वाकई बिल ' + billNo + ' को रिकॉर्ड से हटाना चाहते हैं?')) return;
+  const updated = getSavedBills().filter(x => x.billNo !== billNo);
+  localStorage.setItem('gargTailorHistory', JSON.stringify(updated));
+  renderReport();
+}
+
+function exportBackup(){
+  const data = {
+    shopInfo: localStorage.getItem('gargTailorShopInfo'),
+    billCounter: localStorage.getItem('gargTailorBill'),
+    history: getSavedBills()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Garg_Tailor_Backup_' + formatISOToDDMMYYYY(getTodayISO()) + '.json';
+  a.click();
+}
+function importBackup(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if(data.history) localStorage.setItem('gargTailorHistory', JSON.stringify(data.history));
+      if(data.billCounter) localStorage.setItem('gargTailorBill', data.billCounter);
+      if(data.shopInfo) localStorage.setItem('gargTailorShopInfo', data.shopInfo);
+      alert('बैकअप सफलतापूर्वक रिस्टोर हो गया है!');
+      renderReport();
+    } catch(e){ alert('गलत बैकअप फ़ाइल!'); }
+  };
+  reader.readAsText(file);
+}
+
+// --- SHOP INFO ---
+function updateShopHeader(){
+ const name=$('shopName').value.trim()||'Garg Tailor';
+ $('shopTitle').textContent=name.toUpperCase();
+ $('footerShopName').textContent=name;
+ $('shopAddressView').textContent=$('shopAddress').value.trim();
+ $('shopPhoneView').textContent=$('shopPhone').value.trim()?'मोबाइल: '+$('shopPhone').value.trim():'';
+}
+function saveShopInfo(){
+ const info={name:$('shopName').value,phone:$('shopPhone').value,address:$('shopAddress').value,logo:localStorage.getItem('gargTailorLogo')||''};
+ localStorage.setItem('gargTailorShopInfo',JSON.stringify(info));updateShopHeader();
+}
+['shopName','shopPhone','shopAddress'].forEach(id=>$(id).addEventListener('input',saveShopInfo));
+$('logoFile').addEventListener('change',function(){
+ const file=this.files&&this.files[0];if(!file)return;
+ if(file.size>1500000){alert('कृपया 1.5 MB से छोटी लोगो इमेज चुनें।');this.value='';return;}
+ const reader=new FileReader();reader.onload=()=>{localStorage.setItem('gargTailorLogo',reader.result);showLogo(reader.result);};reader.readAsDataURL(file);
+});
+function showLogo(src){if(src){$('logoImage').src=src;$('logoPreview').style.display='block';}}
+
+(function init(){
+ if(sessionStorage.getItem('gargTailorUnlocked') === '1'){
+   $('lockScreen').style.display = 'none';
+   $('mainApp').style.display = 'block';
+ }
+ try{const info=JSON.parse(localStorage.getItem('gargTailorShopInfo')||'{}');$('shopName').value=info.name||'Garg Tailor';$('shopPhone').value=info.phone||'';$('shopAddress').value=info.address||'';const logo=localStorage.getItem('gargTailorLogo')||info.logo;if(logo)showLogo(logo);}catch(e){}
+ updateShopHeader();
+ 
+ const todayISO = getTodayISO();
+ $('date').value = todayISO;
+ syncDateDisplay('date', 'dateView');
+ syncDateDisplay('delivery', 'deliveryView');
+ 
+ $('repDate').value = todayISO;
+ syncDateDisplay('repDate', 'repDateView');
+ 
+ $('repMonth').value = todayISO.slice(0, 7);
+ syncMonthDisplay('repMonth', 'repMonthView');
+ 
+ loadCurrentBill();
+ addRow();
+})();
+</script>
+</body></html>

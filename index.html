@@ -1,611 +1,2680 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#173b35">
-<title>Garg Tailor - Bill Generator & Report</title>
-<style>
-:root{--green:#173b35;--gold:#c79b48;--paper:#fff;--ink:#17211f;--muted:#66736f;--line:#dce4e0;--bg:#eef2ef}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Devanagari",sans-serif;color:var(--ink);padding:16px}
-.wrap{max-width:850px;margin:auto}.top{background:var(--green);color:white;padding:22px;border-radius:16px 16px 0 0;text-align:center}
-.top .brand{font-size:27px;font-weight:800;letter-spacing:1px}.top .sub{color:#e5d3a8;margin-top:5px;font-size:13px;letter-spacing:2px}
-.panel{background:white;padding:20px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;box-shadow:0 8px 28px #173b3512}
-h2{font-size:16px;color:var(--green);margin:22px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
-input,textarea,select{width:100%;padding:11px;border:1px solid #cfd9d4;border-radius:8px;font:inherit;background:#fff;color:var(--ink);min-width:0}
-textarea{resize:vertical;min-height:65px}.items{width:100%;border-collapse:collapse}.items th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;background:#f4f7f5;padding:9px 5px}.items td{padding:6px 3px;border-bottom:1px solid var(--line)}.items input{padding:9px 6px}.items .desc{min-width:110px}.items .qty{width:60px}.items .rate{width:85px}.amount{white-space:nowrap;text-align:right;font-weight:700;font-size:13px;padding-right:5px!important}
-.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:9px;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--green);color:white}.gold{background:var(--gold);color:#211909}.light{background:#edf3ef;color:var(--green);border:1px solid var(--line)}.danger{background:#fff0ee;color:#a33125;padding:8px 10px}
-.summary{max-width:360px;margin:16px 0 0 auto;background:#f7f9f7;padding:14px;border-radius:10px}.sumrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px}.sumrow.total{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-weight:800;font-size:19px;color:var(--green)}
-.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
-
-/* Custom Date Picker Wrapper (Shows DD-MM-YYYY visually + native calendar picker) */
-.date-box{position:relative;display:flex;align-items:center;border:1px solid #cfd9d4;border-radius:8px;background:#fff;padding:11px;min-height:43px}
-.date-box .date-display{flex:1;font-size:inherit;color:var(--ink)}
-.date-box .date-display.empty{color:#8e9995}
-.date-box .cal-icon{font-size:15px;color:var(--green);margin-left:6px;pointer-events:none}
-.date-box input[type="date"], .date-box input[type="month"]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0}
-
-/* Navigation Tabs */
-.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:2px solid var(--line);padding-bottom:10px}
-.tab-btn{flex:1;padding:11px;border:1px solid var(--line);background:#f7f9f7;color:var(--ink);font-weight:700;border-radius:9px;cursor:pointer;font-size:14px}
-.tab-btn.active{background:var(--green);color:white;border-color:var(--green)}
-
-/* Report Cards */
-.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-.stat-card{background:#f7f9f7;border:1px solid var(--line);padding:12px;border-radius:10px;text-align:center}
-.stat-card .lbl{font-size:11px;color:var(--muted)}
-.stat-card .val{font-size:17px;font-weight:800;color:var(--green);margin-top:4px}
-.stat-card.due .val{color:#a33125}
-.rep-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-.rep-table th{background:#f4f7f5;color:var(--muted);padding:9px 6px;text-align:left;border-bottom:1px solid var(--line)}
-.rep-table td{padding:9px 6px;border-bottom:1px solid var(--line)}
-.badge{padding:3px 7px;border-radius:6px;font-size:11px;font-weight:700}
-.badge.paid{background:#e4f4ea;color:#173b35}
-.badge.pend{background:#fff0ee;color:#a33125}
-
-/* Lock Screen */
-#lockScreen{position:fixed;inset:0;background:var(--green);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
-.lock-box{background:white;padding:26px;border-radius:16px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 35px #00000040}
-.lock-box h3{margin:0 0 6px;color:var(--green);font-size:21px}
-.lock-box p{margin:0 0 16px;font-size:13px;color:var(--muted)}
-
-@media(max-width:560px){body{padding:8px}.panel{padding:13px}.grid{grid-template-columns:1fr 1fr;gap:9px}.stat-grid{grid-template-columns:1fr 1fr}.items th{font-size:10px}.items input{font-size:12px}.items .desc{min-width:92px}.items .qty{width:48px}.items .rate{width:67px}.btn{flex:1 1 45%;padding:12px 8px}}
-@media print{
-  body{padding:0;background:white}
-  .wrap{max-width:none}
-  .top{border-radius:0;padding:14px}
-  .panel{box-shadow:none;border:0;padding:12px}
-  .no-print,.btnrow,.remove-col,.tabs,#lockScreen,.cal-icon{display:none!important}
-  input,textarea,.date-box{border:0!important;padding:2px!important;background:transparent!important;appearance:none}
-  h2{margin-top:14px}
-  .items th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .footer{margin-top:10px}
-}
-</style>
-</head>
-<body>
-
-<!-- Password Lock Screen -->
-<div id="lockScreen">
-  <div class="lock-box">
-    <h3>GARG TAILOR</h3>
-    <p id="lockMsg">बिल सिस्टम खोलने के लिए पासवर्ड दर्ज करें</p>
-    <input id="passInput" type="password" placeholder="पासवर्ड डालें" style="text-align:center;font-size:16px;margin-bottom:12px" onkeydown="if(event.key==='Enter')unlockApp()">
-    <button type="button" class="btn primary" style="width:100%" onclick="unlockApp()">लॉगिन करें</button>
-    <div id="lockErr" style="color:#a33125;font-size:12px;margin-top:8px;display:none">गलत पासवर्ड! कृपया फिर से कोशिश करें।</div>
-  </div>
-</div>
-
-<div class="wrap" id="mainApp" style="display:none">
-<header class="top">
-<div id="logoPreview" style="display:none;margin-bottom:8px"><img id="logoImage" alt="दुकान का लोगो" style="max-width:86px;max-height:70px;object-fit:contain;background:white;border-radius:8px;padding:4px"></div>
-<div class="brand" id="shopTitle">GARG TAILOR</div>
-<div class="sub">TAILOR &amp; SELECTION</div>
-<div id="shopAddressView" style="font-size:12px;margin-top:8px"></div>
-<div id="shopPhoneView" style="font-size:12px;margin-top:3px"></div>
-<div style="font-size:12px;margin-top:12px" id="headerDocType">BILL / रसीद</div>
-</header>
-
-<main class="panel">
-<!-- Tabs -->
-<div class="tabs no-print">
-  <button type="button" class="tab-btn active" id="tabBillBtn" onclick="switchTab('bill')">🧾 नया / एडिट बिल</button>
-  <button type="button" class="tab-btn" id="tabRepBtn" onclick="switchTab('report')">📊 बिक्री रिपोर्ट (दिन / महीना)</button>
-</div>
-
-<!-- TAB 1: BILL GENERATOR -->
-<div id="billSection">
-  <div class="no-print" style="background:#f7f9f7;padding:12px;border-radius:10px">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong style="color:var(--green);font-size:14px">दुकान की जानकारी व सुरक्षा</strong>
-      <button type="button" class="btn light" style="padding:5px 10px;font-size:12px" onclick="changePassword()">🔑 पासवर्ड बदलें</button>
-    </div>
-    <div class="grid" style="margin-top:10px">
-      <div class="field"><label>दुकान का नाम</label><input id="shopName" value="Garg Tailor" placeholder="दुकान का नाम"></div>
-      <div class="field"><label>दुकान का मोबाइल नंबर</label><input id="shopPhone" type="tel" placeholder="मोबाइल नंबर"></div>
-      <div class="field" style="grid-column:1/-1"><label>दुकान का पता</label><input id="shopAddress" placeholder="दुकान का पूरा पता"></div>
-      <div class="field" style="grid-column:1/-1"><label>लोगो (वैकल्पिक)</label><input id="logoFile" type="file" accept="image/*"></div>
-    </div>
-    <div class="note">दुकान की जानकारी और सभी बिल इसी ब्राउज़र में सुरक्षित रहेंगे।</div>
-  </div>
-
-  <div class="grid" style="margin-top:16px">
-   <div class="field"><label>बिल नंबर (बदला जा सकता है)</label><input id="billNo" placeholder="जैसे GT-0001"></div>
-   <div class="field">
-     <label>तारीख (चुनने के लिए क्लिक करें)</label>
-     <div class="date-box" onclick="openPicker('date')">
-       <span class="date-display" id="dateView">DD-MM-YYYY</span>
-       <span class="cal-icon">📅</span>
-       <input id="date" type="date" onchange="syncDateDisplay('date','dateView')">
-     </div>
-   </div>
-   <div class="field"><label>नाम</label><input id="customer" placeholder="नाम"></div>
-   <div class="field"><label>मोबाइल नंबर (WhatsApp)</label><input id="phone" type="tel" inputmode="tel" placeholder="10 अंकों का नंबर"></div>
-  </div>
-
-  <h2>सिलाई / काम का विवरण</h2>
-  <div style="overflow-x:auto">
-  <table class="items"><thead><tr><th>काम / कपड़े का नाम</th><th>नग</th><th>रेट ₹</th><th style="text-align:right">रकम ₹</th><th class="remove-col"></th></tr></thead><tbody id="rows"></tbody></table>
-  </div>
-  <div class="btnrow no-print"><button type="button" class="btn light" onclick="addRow()">＋ सामान / काम जोड़ें</button></div>
-
-  <div class="summary">
-   <div class="sumrow total"><span>कुल रकम</span><span id="grand">₹0.00</span></div>
-   <div class="sumrow"><span>एडवांस मिला (₹)</span><input id="advance" type="number" min="0" value="0" style="width:105px;text-align:right;padding:6px" oninput="calculate()"></div>
-   <div class="sumrow" style="font-weight:800;color:#a33125"><span>बाकी रकम</span><span id="balance">₹0.00</span></div>
-  </div>
-
-  <h2>डिलीवरी और अन्य जानकारी</h2>
-  <div class="grid">
-   <div class="field">
-     <label>डिलीवरी की तारीख (चुनने के लिए क्लिक करें)</label>
-     <div class="date-box" onclick="openPicker('delivery')">
-       <span class="date-display empty" id="deliveryView">तारीख चुनें</span>
-       <span class="cal-icon">📅</span>
-       <input id="delivery" type="date" onchange="syncDateDisplay('delivery','deliveryView')">
-     </div>
-   </div>
-   <div class="field"><label>पेमेंट का तरीका</label><input id="payment" placeholder="Cash / UPI"></div>
-  </div>
-  <div class="field" style="margin-top:12px"><label>नोट / खास निर्देश</label><textarea id="notes" placeholder="जैसे: फिटिंग, डिजाइन, कपड़ा नाम का है आदि"></textarea></div>
-
-  <div class="btnrow no-print">
-   <button type="button" class="btn primary" onclick="saveAndWhatsApp()">💾 सेव करें व WhatsApp पर भेजें</button>
-   <button type="button" class="btn gold" onclick="saveAndPrint()">💾 सेव करें व PDF / प्रिंट</button>
-   <button type="button" class="btn light" onclick="saveBillOnly()">💾 सिर्फ सेव करें</button>
-   <button type="button" class="btn light" onclick="newBill()">＋ नया बिल</button>
-  </div>
-  <p class="note no-print"><strong>नोट:</strong> WhatsApp, Print या 'सिर्फ सेव करें' दबाते ही यह बिल अपने आप आपकी रिपोर्ट में जुड़ जाएगा।</p>
-</div>
-
-<!-- TAB 2: SALES REPORT -->
-<div id="reportSection" style="display:none">
-  <div class="no-print" style="background:#f7f9f7;padding:12px;border-radius:10px">
-    <strong style="color:var(--green);font-size:14px">रिपोर्ट फ़िल्टर चुनें</strong>
-    <div class="grid" style="margin-top:10px;grid-template-columns:1fr 1fr 1fr">
-      <div class="field">
-        <label>रिपोर्ट का प्रकार</label>
-        <select id="repType" onchange="toggleFilterInputs();renderReport()">
-          <option value="day">दिन के हिसाब से (Daily)</option>
-          <option value="month" selected>महीने के हिसाब से (Monthly)</option>
-          <option value="all">अब तक के सभी बिल (All)</option>
-        </select>
-      </div>
-      <div class="field" id="dayFilterBox" style="display:none">
-        <label>तारीख चुनें</label>
-        <div class="date-box" onclick="openPicker('repDate')">
-          <span class="date-display" id="repDateView">DD-MM-YYYY</span>
-          <span class="cal-icon">📅</span>
-          <input type="date" id="repDate" onchange="syncDateDisplay('repDate','repDateView');renderReport()">
-        </div>
-      </div>
-      <div class="field" id="monthFilterBox">
-        <label>महीना चुनें</label>
-        <div class="date-box" onclick="openPicker('repMonth')">
-          <span class="date-display" id="repMonthView">MM-YYYY</span>
-          <span class="cal-icon">📅</span>
-          <input type="month" id="repMonth" onchange="syncMonthDisplay('repMonth','repMonthView');renderReport()">
-        </div>
-      </div>
-      <div class="field">
-        <label>नाम / बिल नंबर खोजें</label>
-        <input type="text" id="repSearch" placeholder="नाम या GT-0001" oninput="renderReport()">
-      </div>
-    </div>
-    <div class="btnrow" style="margin-top:10px">
-      <button type="button" class="btn gold" onclick="window.print()">🖨️ रिपोर्ट प्रिंट / PDF</button>
-      <button type="button" class="btn light" onclick="exportBackup()">⬇️ बैकअप डाउनलोड (JSON)</button>
-      <button type="button" class="btn light" onclick="document.getElementById('importFile').click()">⬆️ बैकअप रिस्टोर</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(this)">
-    </div>
-  </div>
-
-  <h2 id="repHeading">मासिक बिक्री रिपोर्ट</h2>
-  <div class="stat-grid">
-    <div class="stat-card"><div class="lbl">कुल बिल</div><div class="val" id="statCount">0</div></div>
-    <div class="stat-card"><div class="lbl">कुल बिक्री (रकम)</div><div class="val" id="statTotal">₹0</div></div>
-    <div class="stat-card"><div class="lbl">कुल जमा (एडवांस)</div><div class="val" id="statPaid">₹0</div></div>
-    <div class="stat-card due"><div class="lbl">कुल बाकी रकम</div><div class="val" id="statDue">₹0</div></div>
-  </div>
-
-  <div style="overflow-x:auto">
-    <table class="rep-table">
-      <thead>
-        <tr>
-          <th>बिल नं.</th>
-          <th>तारीख</th>
-          <th>नाम</th>
-          <th>कुल रकम</th>
-          <th>जमा</th>
-          <th>बाकी</th>
-          <th class="no-print">एक्शन</th>
-        </tr>
-      </thead>
-      <tbody id="repRows"></tbody>
-    </table>
-  </div>
-  <div id="noRepMsg" style="text-align:center;color:var(--muted);padding:20px;display:none">इस तारीख/महीने में कोई बिल रिकॉर्ड नहीं मिला।</div>
-</div>
-
-<div class="footer"><span id="footerShopName">Garg Tailor</span> की तरफ से धन्यवाद! 🙏<br>कृपया अपनी रसीद संभालकर रखें।</div>
-</main></div>
-
-<script>
-const $=id=>document.getElementById(id);
-const money=n=>'₹'+(Number(n)||0).toFixed(2);
-const DEFAULT_PASS = 'garg1234';
-
-// --- DATE PICKER & DD-MM-YYYY FORMATTER ---
-function formatISOToDDMMYYYY(iso){
-  if(!iso) return '';
-  if(iso.length === 10 && iso[4] === '-'){
-    const p = iso.split('-');
-    return `${p[2]}-${p[1]}-${p[0]}`;
-  }
-  return iso;
-}
-function formatDDMMYYYYToISO(dmy){
-  if(!dmy) return '';
-  if(dmy.length === 10 && dmy[2] === '-'){
-    const p = dmy.split('-');
-    return `${p[2]}-${p[1]}-${p[0]}`;
-  }
-  return dmy;
-}
-function formatYYYYMMToMMYYYY(ym){
-  if(!ym) return '';
-  if(ym.length === 7 && ym[4] === '-'){
-    const p = ym.split('-');
-    return `${p[1]}-${p[0]}`;
-  }
-  return ym;
-}
-function openPicker(inputId){
-  const el = $(inputId);
-  if(el && typeof el.showPicker === 'function'){
-    try{ el.showPicker(); }catch(e){}
-  }
-}
-function syncDateDisplay(inputId, viewId){
-  const val = $(inputId).value;
-  const view = $(viewId);
-  if(val){
-    view.textContent = formatISOToDDMMYYYY(val);
-    view.classList.remove('empty');
-  } else {
-    view.textContent = 'तारीख चुनें';
-    view.classList.add('empty');
-  }
-}
-function syncMonthDisplay(inputId, viewId){
-  const val = $(inputId).value;
-  const view = $(viewId);
-  if(val){
-    view.textContent = formatYYYYMMToMMYYYY(val);
-    view.classList.remove('empty');
-  } else {
-    view.textContent = 'महीना चुनें';
-    view.classList.add('empty');
-  }
-}
-function getTodayISO(){
-  const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
-}
-
-// --- PASSWORD PROTECTION ---
-function getPass(){ return localStorage.getItem('gargTailorPass') || DEFAULT_PASS; }
-function unlockApp(){
-  const val = $('passInput').value;
-  if(val === getPass()){
-    sessionStorage.setItem('gargTailorUnlocked', '1');
-    $('lockScreen').style.display = 'none';
-    $('mainApp').style.display = 'block';
-    $('lockErr').style.display = 'none';
-  } else {
-    $('lockErr').style.display = 'block';
-  }
-}
-function changePassword(){
-  const oldP = prompt('पुराना पासवर्ड दर्ज करें (डिफ़ॉल्ट: garg1234):');
-  if(oldP === null) return;
-  if(oldP !== getPass()){ alert('पुराना पासवर्ड गलत है!'); return; }
-  const newP = prompt('नया पासवर्ड दर्ज करें (कम से कम 4 अक्षर):');
-  if(!newP || newP.trim().length < 4){ alert('पासवर्ड कम से कम 4 अक्षरों का होना चाहिए।'); return; }
-  localStorage.setItem('gargTailorPass', newP.trim());
-  alert('पासवर्ड सफलतापूर्वक बदल दिया गया है! नया पासवर्ड: ' + newP.trim());
-}
-
-// --- TABS ---
-function switchTab(tab){
-  if(tab === 'bill'){
-    $('billSection').style.display = 'block';
-    $('reportSection').style.display = 'none';
-    $('tabBillBtn').classList.add('active');
-    $('tabRepBtn').classList.remove('active');
-    $('headerDocType').textContent = 'BILL / रसीद';
-  } else {
-    $('billSection').style.display = 'none';
-    $('reportSection').style.display = 'block';
-    $('tabBillBtn').classList.remove('active');
-    $('tabRepBtn').classList.add('active');
-    $('headerDocType').textContent = 'SALES REPORT / बिक्री रिपोर्ट';
-    renderReport();
-  }
-}
-
-// --- BILL ROWS & CALCULATION ---
-function addRow(desc='',qty=1,rate=''){
- const tr=document.createElement('tr');
- tr.innerHTML=`<td><input class="desc" placeholder="जैसे पैंट सिलाई" value="${String(desc).replace(/"/g,'&quot;')}" aria-label="काम का नाम"></td><td><input class="qty" type="number" min="0" step="1" value="${qty}" oninput="calculate()" aria-label="नग"></td><td><input class="rate" type="number" min="0" step="0.01" value="${rate}" placeholder="0" oninput="calculate()" aria-label="रेट"></td><td class="amount">₹0.00</td><td class="remove-col"><button type="button" class="btn danger" onclick="this.closest('tr').remove();calculate()" aria-label="हटाएं">×</button></td>`;
- $('rows').appendChild(tr);tr.querySelector('.desc').addEventListener('input',calculate);calculate();
-}
-function calculate(){
- let grand=0;
- [...$('rows').rows].forEach(tr=>{let q=Number(tr.querySelector('.qty').value)||0,r=Number(tr.querySelector('.rate').value)||0,a=q*r;grand+=a;tr.querySelector('.amount').textContent=money(a)});
- let advance=Math.max(0,Number($('advance').value)||0);
- $('grand').textContent=money(grand);
- $('balance').textContent=money(Math.max(0,grand-advance));
- return { grand, advance, balance: Math.max(0, grand-advance) };
-}
-
-// --- SAVE BILL TO HISTORY (FOR REPORTS) ---
-function getSavedBills(){
-  try { return JSON.parse(localStorage.getItem('gargTailorHistory') || '[]'); }
-  catch(e){ return []; }
-}
-function saveCurrentBillToHistory(silent=false){
-  const calc = calculate();
-  const items = [...$('rows').rows].map(tr => ({
-    desc: tr.querySelector('.desc').value.trim(),
-    qty: Number(tr.querySelector('.qty').value) || 0,
-    rate: Number(tr.querySelector('.rate').value) || 0
-  })).filter(it => it.desc || it.rate > 0);
-
-  if(items.length === 0 && calc.grand === 0){
-    if(!silent) alert('कृपया पहले सिलाई / काम का विवरण और रेट भरें।');
-    return false;
-  }
-
-  const billNoVal = $('billNo').value.trim();
-  if(!billNoVal){
-    if(!silent) alert('कृपया बिल नंबर दर्ज करें।');
-    return false;
-  }
-
-  const billDateDDMMYYYY = formatISOToDDMMYYYY($('date').value || getTodayISO());
-  const delivDateDDMMYYYY = formatISOToDDMMYYYY($('delivery').value);
-
-  const billObj = {
-    billNo: billNoVal,
-    date: billDateDDMMYYYY,
-    customer: $('customer').value.trim() || 'नाम',
-    phone: $('phone').value.trim(),
-    items: items,
-    grand: calc.grand,
-    advance: calc.advance,
-    balance: calc.balance,
-    delivery: delivDateDDMMYYYY,
-    payment: $('payment').value.trim(),
-    notes: $('notes').value.trim()
-  };
-
-  let history = getSavedBills();
-  const idx = history.findIndex(b => b.billNo === billObj.billNo);
-  if(idx >= 0) history[idx] = billObj;
-  else history.unshift(billObj);
-
-  localStorage.setItem('gargTailorHistory', JSON.stringify(history));
-  if(!silent) alert('बिल ' + billObj.billNo + ' सुरक्षित सेव हो गया है! आप इसे बिक्री रिपोर्ट में देख सकते हैं।');
-  return true;
-}
-
-function saveBillOnly(){ saveCurrentBillToHistory(false); }
-function saveAndWhatsApp(){
-  saveCurrentBillToHistory(true);
-  shareWhatsApp();
-}
-function saveAndPrint(){
-  saveCurrentBillToHistory(true);
-  window.print();
-}
-
-function billText(){
- calculate();
- const shop=$('shopName').value.trim()||'Garg Tailor';
- const dateStr = formatISOToDDMMYYYY($('date').value);
- const delivStr = formatISOToDDMMYYYY($('delivery').value);
- const lines=[...$('rows').rows].map((tr,i)=>{let d=tr.querySelector('.desc').value||'काम';let q=Number(tr.querySelector('.qty').value)||0,r=Number(tr.querySelector('.rate').value)||0;return `${i+1}. ${d} — ${q} नग × ${money(r)} = ${money(q*r)}`});
- return `*${shop}*\n${$('shopAddress').value?'पता: '+$('shopAddress').value+'\n':''}${$('shopPhone').value?'मोबाइल न.: '+$('shopPhone').value+'\n':''}*सिलाई बिल / रसीद*\nबिल नंबर: ${$('billNo').value}\nतारीख: ${dateStr}\nनाम: ${$('customer').value||'-'}\n\n*काम का विवरण:*\n${lines.join('\n')}\n\n*कुल रकम: ${$('grand').textContent}*\nएडवांस: ${money($('advance').value)}\n*बाकी रकम: ${$('balance').textContent}*\nडिलीवरी: ${delivStr||'-'}\nपेमेंट: ${$('payment').value||'-'}\n${$('notes').value?'नोट: '+$('notes').value+'\n':''}\n${shop} की तरफ से धन्यवाद! 🙏`;
-}
-function shareWhatsApp(){
- const phone=$('phone').value.replace(/\D/g,'');const text=encodeURIComponent(billText());
- let url='https://wa.me/'+(phone?((phone.length===10?'91':'')+phone):'')+'?text='+text;
- window.open(url,'_blank');
-}
-function newBill(){
- if(!confirm('नया बिल शुरू करें? (ध्यान दें: अगर मौजूदा बिल सेव नहीं किया है तो पहले सेव कर लें)'))return;
- $('rows').innerHTML='';addRow();$('customer').value='';$('phone').value='';$('advance').value=0;$('payment').value='';$('notes').value='';
- $('date').value = getTodayISO();
- syncDateDisplay('date', 'dateView');
- $('delivery').value = '';
- syncDateDisplay('delivery', 'deliveryView');
- nextBill();
-}
-function loadCurrentBill(){
- let n=Number(localStorage.getItem('gargTailorBill')||1);
- localStorage.setItem('gargTailorBill',n);
- $('billNo').value='GT-'+String(n).padStart(4,'0');
-}
-function nextBill(){
- let n=Number(localStorage.getItem('gargTailorBill')||1)+1;
- localStorage.setItem('gargTailorBill',n);
- $('billNo').value='GT-'+String(n).padStart(4,'0');
-}
-
-// --- REPORTS LOGIC ---
-function toggleFilterInputs(){
-  const t = $('repType').value;
-  $('dayFilterBox').style.display = (t === 'day') ? 'block' : 'none';
-  $('monthFilterBox').style.display = (t === 'month') ? 'block' : 'none';
-}
-function renderReport(){
-  const t = $('repType').value;
-  const selDateDDMMYYYY = formatISOToDDMMYYYY($('repDate').value);
-  const selMonthMMYYYY = formatYYYYMMToMMYYYY($('repMonth').value);
-  const q = $('repSearch').value.trim().toLowerCase();
-  const all = getSavedBills();
-
-  let filtered = all.filter(b => {
-    const bDateDMY = formatISOToDDMMYYYY(b.date || '');
-    if(t === 'day' && selDateDDMMYYYY && bDateDMY !== selDateDDMMYYYY) return false;
-    if(t === 'month' && selMonthMMYYYY){
-      const parts = bDateDMY.split('-');
-      const bMonth = parts.length === 3 ? `${parts[1]}-${parts[2]}` : '';
-      if(bMonth !== selMonthMMYYYY) return false;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173b35">
+  <title>GARG — Tailor &amp; Selection | Excellence &amp; Quality</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+          },
+          colors: {
+            garg: {
+              forest: '#173b35',
+              forestDark: '#0f2824',
+              gold: '#c79b48',
+              goldLight: '#e5d3a8',
+              goldDark: '#9e762c',
+              ivory: '#f7f8f6',
+              ink: '#17211f',
+              muted: '#66736f',
+              line: '#dce4e0'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base & Scrollbar Styling */
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background-color: #f7f8f6;
+      color: #17211f;
     }
-    if(q && !(b.customer.toLowerCase().includes(q) || b.billNo.toLowerCase().includes(q) || (b.phone||'').includes(q))) return false;
-    return true;
-  });
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-  if(t === 'day') $('repHeading').textContent = 'दैनिक बिक्री रिपोर्ट (' + (selDateDDMMYYYY || 'आज') + ')';
-  else if(t === 'month') $('repHeading').textContent = 'मासिक बिक्री रिपोर्ट (' + (selMonthMMYYYY || 'इस महीने') + ')';
-  else $('repHeading').textContent = 'संपूर्ण बिक्री रिपोर्ट (सभी बिल)';
+    /* Integrated Garg Tailor Bill Generator & Report Styles */
+    .bill-scope {
+      --green: #173b35;
+      --gold: #c79b48;
+      --paper: #ffffff;
+      --ink: #17211f;
+      --muted: #66736f;
+      --line: #dce4e0;
+      --bg: #eef2ef;
+      font-family: 'Inter', 'Noto Sans Devanagari', Arial, sans-serif;
+      color: var(--ink);
+    }
+    .bill-wrap {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    .bill-top {
+      background: linear-gradient(135deg, #0f2824 0%, #173b35 100%);
+      color: #ffffff;
+      padding: 22px 20px;
+      border-radius: 18px 18px 0 0;
+      text-align: center;
+      border: 1px solid rgba(199, 155, 72, 0.35);
+      border-bottom: 0;
+    }
+    .bill-top .brand {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      line-height: 1.1;
+    }
+    .bill-top .sub {
+      color: #e5d3a8;
+      margin-top: 4px;
+      font-size: 13px;
+      letter-spacing: 2.5px;
+      font-weight: 600;
+    }
+    .bill-top .tagline-sub {
+      color: #c79b48;
+      margin-top: 3px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+    .bill-panel {
+      background: #ffffff;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-top: 0;
+      border-radius: 0 0 18px 18px;
+      box-shadow: 0 10px 30px rgba(23, 59, 53, 0.08);
+    }
+    .bill-panel h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--green);
+      margin: 22px 0 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+    }
+    .bill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .bill-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .bill-scope input,
+    .bill-scope textarea,
+    .bill-scope select {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid #cfd9d4;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--ink);
+      min-width: 0;
+    }
+    .bill-scope input:focus,
+    .bill-scope textarea:focus,
+    .bill-scope select:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(23, 59, 53, 0.12);
+    }
+    .bill-scope textarea {
+      resize: vertical;
+      min-height: 65px;
+    }
+    .bill-items {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .bill-items th {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      background: #f4f7f5;
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .bill-items td {
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    .bill-items input {
+      padding: 8px 7px;
+    }
+    .bill-items .desc { min-width: 130px; }
+    .bill-items .qty { width: 64px; text-align: center; }
+    .bill-items .rate { width: 92px; text-align: right; }
+    .bill-amount {
+      white-space: nowrap;
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      padding-right: 6px !important;
+      color: var(--green);
+    }
+    .bill-btnrow {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .bill-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .bill-btn:active { transform: scale(0.98); }
+    .bill-btn.primary { background: var(--green); color: #ffffff; }
+    .bill-btn.gold { background: var(--gold); color: #211909; }
+    .bill-btn.light { background: #edf3ef; color: var(--green); border: 1px solid var(--line); }
+    .bill-btn.danger { background: #fff0ee; color: #a33125; padding: 8px 11px; }
 
-  let totSales = 0, totPaid = 0, totDue = 0;
-  const tbody = $('repRows');
-  tbody.innerHTML = '';
+    .bill-summary {
+      max-width: 360px;
+      margin: 16px 0 0 auto;
+      background: #f7f9f7;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+    .bill-sumrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 14px;
+    }
+    .bill-sumrow.total {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 6px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--green);
+    }
+    .bill-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+    .bill-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
 
-  filtered.forEach(b => {
-    totSales += Number(b.grand) || 0;
-    totPaid += Number(b.advance) || 0;
-    totDue += Number(b.balance) || 0;
+    /* Date Picker Wrapper (DD-MM-YYYY display + native calendar picker) */
+    .date-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 1px solid #cfd9d4;
+      border-radius: 9px;
+      background: #ffffff;
+      padding: 10px 11px;
+      min-height: 42px;
+      cursor: pointer;
+    }
+    .date-box .date-display {
+      flex: 1;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .date-box .date-display.empty { color: #8e9995; }
+    .date-box .cal-icon { font-size: 15px; margin-left: 6px; pointer-events: none; }
+    .date-box input[type="date"],
+    .date-box input[type="month"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      margin: 0;
+      padding: 0;
+    }
 
-    const tr = document.createElement('tr');
-    const dueBadge = b.balance > 0 ? `<span class="badge pend">${money(b.balance)}</span>` : `<span class="badge paid">चुक्ता</span>`;
-    tr.innerHTML = `
-      <td><strong>${b.billNo}</strong></td>
-      <td>${formatISOToDDMMYYYY(b.date) || '-'}</td>
-      <td>${b.customer}<br><span style="font-size:11px;color:var(--muted)">${b.phone || ''}</span></td>
-      <td><strong>${money(b.grand)}</strong></td>
-      <td>${money(b.advance)}</td>
-      <td>${dueBadge}</td>
-      <td class="no-print" style="white-space:nowrap">
-        <button type="button" class="btn light" style="padding:5px 8px;font-size:12px" onclick="loadBillForEdit('${b.billNo}')">खोलें</button>
-        <button type="button" class="btn danger" style="padding:5px 8px;font-size:12px" onclick="deleteBill('${b.billNo}')">×</button>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
+    /* Billing Navigation Tabs */
+    .bill-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 12px;
+    }
+    .bill-tab-btn {
+      flex: 1;
+      padding: 11px;
+      border: 1px solid var(--line);
+      background: #f7f9f7;
+      color: var(--ink);
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .bill-tab-btn.active {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
 
-  $('statCount').textContent = filtered.length;
-  $('statTotal').textContent = money(totSales);
-  $('statPaid').textContent = money(totPaid);
-  $('statDue').textContent = money(totDue);
-  $('noRepMsg').style.display = filtered.length === 0 ? 'block' : 'none';
-}
+    /* Report Cards & Table */
+    .bill-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .bill-stat-card {
+      background: #f7f9f7;
+      border: 1px solid var(--line);
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .bill-stat-card .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .bill-stat-card .val { font-size: 17px; font-weight: 800; color: var(--green); margin-top: 4px; }
+    .bill-stat-card.due .val { color: #a33125; }
 
-function loadBillForEdit(billNo){
-  const b = getSavedBills().find(x => x.billNo === billNo);
-  if(!b) return;
-  $('billNo').value = b.billNo;
-  $('date').value = formatDDMMYYYYToISO(b.date || '');
-  syncDateDisplay('date', 'dateView');
-  $('customer').value = b.customer;
-  $('phone').value = b.phone || '';
-  $('advance').value = b.advance || 0;
-  $('delivery').value = formatDDMMYYYYToISO(b.delivery || '');
-  syncDateDisplay('delivery', 'deliveryView');
-  $('payment').value = b.payment || '';
-  $('notes').value = b.notes || '';
-  $('rows').innerHTML = '';
-  if(b.items && b.items.length){
-    b.items.forEach(it => addRow(it.desc, it.qty, it.rate));
-  } else {
-    addRow();
-  }
-  calculate();
-  switchTab('bill');
-}
+    .rep-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .rep-table th {
+      background: #f4f7f5;
+      color: var(--muted);
+      padding: 9px 7px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+    .rep-table td {
+      padding: 9px 7px;
+      border-bottom: 1px solid var(--line);
+    }
+    .bill-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .bill-badge.paid { background: #e4f4ea; color: #173b35; }
+    .bill-badge.pend { background: #fff0ee; color: #a33125; }
 
-function deleteBill(billNo){
-  if(!confirm('क्या आप वाकई बिल ' + billNo + ' को रिकॉर्ड से हटाना चाहते हैं?')) return;
-  const updated = getSavedBills().filter(x => x.billNo !== billNo);
-  localStorage.setItem('gargTailorHistory', JSON.stringify(updated));
-  renderReport();
-}
+    @media (max-width: 600px) {
+      .bill-panel { padding: 14px; }
+      .bill-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .bill-stat-grid { grid-template-columns: 1fr 1fr; }
+      .bill-btn { flex: 1 1 46%; padding: 11px 8px; font-size: 12px; }
+    }
 
-function exportBackup(){
-  const data = {
-    shopInfo: localStorage.getItem('gargTailorShopInfo'),
-    billCounter: localStorage.getItem('gargTailorBill'),
-    history: getSavedBills()
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'Garg_Tailor_Backup_' + formatISOToDDMMYYYY(getTodayISO()) + '.json';
-  a.click();
-}
-function importBackup(input){
-  const file = input.files && input.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      if(data.history) localStorage.setItem('gargTailorHistory', JSON.stringify(data.history));
-      if(data.billCounter) localStorage.setItem('gargTailorBill', data.billCounter);
-      if(data.shopInfo) localStorage.setItem('gargTailorShopInfo', data.shopInfo);
-      alert('बैकअप सफलतापूर्वक रिस्टोर हो गया है!');
-      renderReport();
-    } catch(e){ alert('गलत बैकअप फ़ाइल!'); }
-  };
-  reader.readAsText(file);
-}
+    /* Print Stylesheet: Prints ONLY the clean receipt or sales report */
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+      #sidebar,
+      #mobile-header,
+      #sidebar-backdrop,
+      #view-catalogue,
+      #admin-header-bar,
+      #admin-subtabs-bar,
+      #admin-panel-catalogue,
+      #admin-panel-inquiries,
+      #admin-panel-settings,
+      #auth-modal,
+      #admin-welcome-orders-modal,
+      #bespoke-modal,
+      #product-form-modal,
+      #toast-banner,
+      .no-print,
+      .bill-btnrow,
+      .remove-col,
+      .bill-tabs,
+      .cal-icon {
+        display: none !important;
+      }
+      #main-site-shell,
+      #main-content,
+      #view-admin,
+      #admin-panel-billing {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+        width: 100% !important;
+      }
+      .bill-wrap { max-width: none !important; }
+      .bill-top {
+        border-radius: 0 !important;
+        padding: 14px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .bill-panel {
+        box-shadow: none !important;
+        border: 0 !important;
+        padding: 12px !important;
+      }
+      .bill-scope input,
+      .bill-scope textarea,
+      .date-box {
+        border: 0 !important;
+        padding: 2px !important;
+        background: transparent !important;
+        appearance: none;
+      }
+      .bill-items th {
+        background: #eeeeee !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="bg-garg-ivory text-garg-ink antialiased selection:bg-garg-forest selection:text-garg-goldLight">
 
-// --- SHOP INFO ---
-function updateShopHeader(){
- const name=$('shopName').value.trim()||'Garg Tailor';
- $('shopTitle').textContent=name.toUpperCase();
- $('footerShopName').textContent=name;
- $('shopAddressView').textContent=$('shopAddress').value.trim();
- $('shopPhoneView').textContent=$('shopPhone').value.trim()?'मोबाइल: '+$('shopPhone').value.trim():'';
-}
-function saveShopInfo(){
- const info={name:$('shopName').value,phone:$('shopPhone').value,address:$('shopAddress').value,logo:localStorage.getItem('gargTailorLogo')||''};
- localStorage.setItem('gargTailorShopInfo',JSON.stringify(info));updateShopHeader();
-}
-['shopName','shopPhone','shopAddress'].forEach(id=>$(id).addEventListener('input',saveShopInfo));
-$('logoFile').addEventListener('change',function(){
- const file=this.files&&this.files[0];if(!file)return;
- if(file.size>1500000){alert('कृपया 1.5 MB से छोटी लोगो इमेज चुनें।');this.value='';return;}
- const reader=new FileReader();reader.onload=()=>{localStorage.setItem('gargTailorLogo',reader.result);showLogo(reader.result);};reader.readAsDataURL(file);
-});
-function showLogo(src){if(src){$('logoImage').src=src;$('logoPreview').style.display='block';}}
+  <!-- ==================== MAIN SHELL (SIDEBAR + CONTENT) ==================== -->
+  <div id="main-site-shell" class="min-h-screen flex flex-col lg:flex-row">
 
-(function init(){
- if(sessionStorage.getItem('gargTailorUnlocked') === '1'){
-   $('lockScreen').style.display = 'none';
-   $('mainApp').style.display = 'block';
- }
- try{const info=JSON.parse(localStorage.getItem('gargTailorShopInfo')||'{}');$('shopName').value=info.name||'Garg Tailor';$('shopPhone').value=info.phone||'';$('shopAddress').value=info.address||'';const logo=localStorage.getItem('gargTailorLogo')||info.logo;if(logo)showLogo(logo);}catch(e){}
- updateShopHeader();
- 
- const todayISO = getTodayISO();
- $('date').value = todayISO;
- syncDateDisplay('date', 'dateView');
- syncDateDisplay('delivery', 'deliveryView');
- 
- $('repDate').value = todayISO;
- syncDateDisplay('repDate', 'repDateView');
- 
- $('repMonth').value = todayISO.slice(0, 7);
- syncMonthDisplay('repMonth', 'repMonthView');
- 
- loadCurrentBill();
- addRow();
-})();
-</script>
-</body></html>
+    <!-- Mobile Sticky Header -->
+    <header id="mobile-header" class="lg:hidden sticky top-0 z-30 bg-garg-forestDark text-white border-b border-garg-gold/30 px-4 py-3 flex items-center justify-between shadow-sm">
+      <button type="button" onclick="navigateToCatalogue('All')" class="flex items-center gap-3 text-left">
+        <div class="w-9 h-9 rounded-xl bg-garg-forest border border-garg-gold/50 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 64 48" class="w-6 h-5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 34L8 16L22 24L32 10L42 24L56 16L50 34H14Z" fill="#c79b48" stroke="#e5d3a8" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="14" y="37" width="36" height="4" rx="2" fill="#e5d3a8"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-serif font-bold tracking-[0.18em] text-base uppercase block leading-none text-white">GARG</span>
+          <span class="text-[9px] tracking-[0.2em] text-garg-gold uppercase block mt-1 font-semibold">Tailor &amp; Selection</span>
+        </div>
+      </button>
+      <button type="button" onclick="toggleSidebar()" class="p-2.5 rounded-xl bg-white/10 border border-white/15 hover:bg-white/20 text-white transition-colors" aria-label="Open Navigation Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- LEFT SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-garg-forestDark text-white border-r border-garg-gold/25 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+
+      <!-- Brand Crest Header -->
+      <div class="p-5 border-b border-white/10">
+        <button type="button" onclick="navigateToCatalogue('All')" class="w-full text-center group focus:outline-none">
+          <!-- Custom Uploaded Logo if present -->
+          <div id="sidebar-custom-logo-wrap" class="hidden mb-2">
+            <img id="sidebar-custom-logo-img" alt="GARG Logo" class="max-h-14 mx-auto rounded-xl bg-white p-1 object-contain">
+          </div>
+          <!-- Royal Crown & Baroque Scrollwork Crest SVG -->
+          <div id="sidebar-default-crest" class="flex flex-col items-center">
+            <svg viewBox="0 0 180 56" class="w-36 h-11 mb-1" xmlns="http://www.w3.org/2000/svg">
+              <path d="M74 28L68 12L81 20L90 7L99 20L112 12L106 28H74Z" fill="#c79b48" stroke="#e5d3a8" stroke-width="1.2" stroke-linejoin="round"/>
+              <rect x="74" y="30" width="32" height="3" rx="1.5" fill="#e5d3a8"/>
+              <path d="M74 41C58 33 38 35 35 45C33 50 42 53 47 48C50 45 46 41 42 43" stroke="#c79b48" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <path d="M106 41C122 33 142 35 145 45C147 50 138 53 133 48C130 45 134 41 138 43" stroke="#c79b48" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <path d="M90 35V52" stroke="#c79b48" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div class="font-serif text-3xl font-bold tracking-[0.22em] text-white leading-none">GARG</div>
+            <!-- TAILOR & SELECTION with gold button motif inside O -->
+            <div class="flex items-center justify-center gap-1 mt-1.5 text-[11px] font-semibold tracking-[0.18em] text-zinc-200 uppercase">
+              <span>TAIL</span>
+              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-garg-gold text-garg-forestDark shadow-xs" aria-hidden="true">
+                <svg viewBox="0 0 16 16" class="w-2.5 h-2.5" fill="currentColor">
+                  <circle cx="5.5" cy="5.5" r="1.3"/>
+                  <circle cx="10.5" cy="5.5" r="1.3"/>
+                  <circle cx="5.5" cy="10.5" r="1.3"/>
+                  <circle cx="10.5" cy="10.5" r="1.3"/>
+                </svg>
+              </span>
+              <span>R <span class="text-garg-gold font-serif italic">&amp;</span> SELECTION</span>
+            </div>
+            <div class="mt-1.5 text-[9.5px] font-bold tracking-[0.22em] text-garg-gold uppercase">
+              EXCELLENCE &amp; QUALITY
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Bespoke Men's Category Menu -->
+      <nav class="flex-1 overflow-y-auto px-3.5 py-4 space-y-1 no-scrollbar" aria-label="Men's Bespoke Categories">
+        <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-garg-gold/80">Men's Bespoke Catalogue</p>
+        <div id="sidebar-category-list" class="space-y-1"></div>
+      </nav>
+
+      <!-- Bottom Action Area: Admin Panel ONLY -->
+      <div class="p-4 border-t border-white/10 bg-garg-forest/60 space-y-2">
+        <div id="sidebar-admin-status" class="hidden px-3 py-1.5 rounded-xl bg-emerald-950/90 border border-emerald-500/30 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[11px] font-semibold text-emerald-300">Admin Unlocked</span>
+          </div>
+          <button type="button" onclick="lockAdminSession()" class="text-[11px] font-bold text-emerald-400 hover:underline">Lock</button>
+        </div>
+
+        <button type="button" onclick="openAdminWorkspace('billing')" id="nav-admin-btn" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold border border-garg-gold/45 bg-garg-forest text-white hover:bg-garg-gold hover:text-garg-forestDark transition-all shadow-sm">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-garg-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span>Admin Panel</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span id="sidebar-inquiry-badge" class="hidden px-2 py-0.5 text-[10px] rounded-full bg-garg-gold text-garg-forestDark font-extrabold">0</span>
+            <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="main-content" class="flex-1 min-w-0">
+
+      <!-- ==================== VIEW 1: MAIN CATALOGUE STOREFRONT ==================== -->
+      <section id="view-catalogue" class="p-4 sm:p-7 lg:p-9 max-w-7xl mx-auto">
+
+        <!-- Compact Welcome Hero Banner -->
+        <div class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-garg-forestDark via-garg-forest to-garg-forestDark text-white p-6 sm:p-8 mb-7 border border-garg-gold/30 shadow-lg">
+          <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#c79b48_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+          <div class="relative z-10 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-garg-gold/15 border border-garg-gold/40 text-garg-goldLight text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase mb-2.5">
+              <span>GARG • EXCELLENCE &amp; QUALITY</span>
+            </div>
+            <h1 id="hero-headline" class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white mb-2">
+              Bespoke Men's Tailoring.
+            </h1>
+            <p id="hero-subheadline" class="text-zinc-200 text-xs sm:text-sm leading-relaxed mb-5">
+              Custom made-to-measure suits, blazers, sherwanis, Indo-Westerns, trousers, shirts, kurtas &amp; Pathanis.
+            </p>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" onclick="scrollToCatalogue()" class="px-5 py-2.5 rounded-xl bg-garg-gold text-garg-forestDark text-xs sm:text-sm font-extrabold hover:bg-garg-goldLight transition-colors shadow-sm">
+                Explore Catalogue
+              </button>
+              <button type="button" onclick="openBespokeModal(null)" class="px-5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm font-semibold hover:bg-white/20 transition-colors">
+                Book Measurement
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Bar & Category Filter Pills -->
+        <div id="catalogue-controls" class="space-y-4 mb-7">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 id="catalogue-heading" class="font-serif text-2xl font-bold text-garg-forestDark">All Bespoke Collections</h2>
+              <p id="catalogue-count-label" class="text-xs text-garg-muted mt-0.5">Showing 8 custom-tailored pieces</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative flex-1 sm:w-64">
+                <input type="text" id="search-input" oninput="handleSearchInput()" placeholder="Search suit, sherwani, fabric..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-garg-line text-xs sm:text-sm focus:outline-none focus:border-garg-forest">
+                <svg class="w-4 h-4 text-garg-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+              </div>
+              <select id="mode-filter" onchange="handleModeFilterChange()" class="px-3.5 py-2.5 rounded-xl bg-white border border-garg-line text-xs sm:text-sm font-semibold text-garg-forestDark focus:outline-none focus:border-garg-forest">
+                <option value="Custom">Custom Made-to-Measure</option>
+                <option value="All">All Tailoring Modes</option>
+                <option value="Readymade">Readymade Only</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Horizontal Category Filter Pills -->
+          <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="catalogue-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+        <!-- Empty Search State -->
+        <div id="catalogue-empty" class="hidden py-14 text-center bg-white rounded-3xl border border-garg-line">
+          <h3 class="font-serif font-bold text-xl text-garg-forestDark">No bespoke garments found</h3>
+          <p class="text-xs text-garg-muted mt-1 mb-4">Clear your search or view all 8 men's custom-tailoring categories.</p>
+          <button type="button" onclick="resetCatalogueFilters()" class="px-5 py-2.5 rounded-xl bg-garg-forest text-white text-xs font-bold hover:opacity-90">Reset Filters</button>
+        </div>
+
+        <!-- THE GARG STANDARD (Bottom of Main Catalogue Page with exact requested text edits) -->
+        <div class="mt-12 bg-garg-forestDark text-white border border-garg-gold/30 rounded-3xl p-6 sm:p-8 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-white/10">
+            <p class="text-xs font-bold uppercase tracking-[0.22em] text-garg-gold">The Garg Standard</p>
+            <span class="text-[11px] text-garg-goldLight/80 uppercase tracking-widest">Excellence &amp; Quality</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="flex items-start gap-3.5 bg-white/5 border border-white/10 rounded-2xl p-4">
+              <span class="w-7 h-7 rounded-full bg-garg-gold/20 text-garg-gold text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <div>
+                <p class="text-sm font-bold text-white">Individual Master Pattern Drafting</p>
+                <p class="text-xs text-zinc-300 mt-1">Every silhouette is drafted from scratch to your exact posture and proportions.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5 bg-white/5 border border-white/10 rounded-2xl p-4">
+              <span class="w-7 h-7 rounded-full bg-garg-gold/20 text-garg-gold text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <div>
+                <p class="text-sm font-bold text-white">Curated Heritage Fabrics</p>
+                <p class="text-xs text-zinc-300 mt-1">Italian Merino wools, Egyptian Giza cottons, raw Banarasi silks &amp; many more.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5 bg-white/5 border border-white/10 rounded-2xl p-4">
+              <span class="w-7 h-7 rounded-full bg-garg-gold/20 text-garg-gold text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <div>
+                <p class="text-sm font-bold text-white">Precision Hand-Finished Craft</p>
+                <p class="text-xs text-zinc-300 mt-1">Multi-stage master fittings and hand-basted lapels for an effortless drape.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-8 pt-6 border-t border-garg-line flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-garg-muted">
+          <div class="flex items-center gap-2">
+            <span class="font-serif font-bold text-garg-forestDark tracking-widest uppercase">GARG — TAILOR &amp; SELECTION</span>
+            <span>•</span>
+            <span class="text-garg-goldDark font-semibold tracking-wider uppercase">Excellence &amp; Quality</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <button type="button" onclick="openBespokeModal(null)" class="hover:text-garg-forest font-semibold">Book Measurement</button>
+            <button type="button" onclick="openAdminWorkspace('billing')" class="hover:text-garg-forest font-semibold">Admin Panel</button>
+          </div>
+        </footer>
+      </section>
+
+
+      <!-- ==================== VIEW 2: UNIFIED ADMIN PANEL (BILLING + CATALOGUE + ORDERS + SETTINGS) ==================== -->
+      <section id="view-admin" class="hidden p-4 sm:p-7 lg:p-9 max-w-7xl mx-auto">
+
+        <!-- Clean Admin Top Bar (Without 'Atelier Management & Billing Hub') -->
+        <div id="admin-header-bar" class="bg-gradient-to-r from-garg-forestDark via-garg-forest to-garg-forestDark text-white p-5 rounded-3xl border border-garg-gold/30 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-garg-gold text-garg-forestDark">Admin Panel</span>
+            <span class="font-serif text-lg sm:text-xl font-bold tracking-wider text-white">GARG — Tailor &amp; Selection</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="showAdminWelcomeOrdersPopup(true)" class="px-3.5 py-2 rounded-xl bg-garg-gold/20 border border-garg-gold/40 text-garg-goldLight text-xs font-bold hover:bg-garg-gold/30 transition-colors">
+              🔔 Order Summary
+            </button>
+            <button type="button" onclick="navigateToCatalogue('All')" class="px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-semibold hover:bg-white/20 transition-colors">
+              ← Main Catalogue
+            </button>
+            <button type="button" onclick="lockAdminSession()" class="px-3.5 py-2 rounded-xl bg-red-500/20 border border-red-400/30 text-red-200 text-xs font-semibold hover:bg-red-500/30 transition-colors">
+              Lock
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Admin Sub-Tabs -->
+        <div id="admin-subtabs-bar" class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 border-b border-garg-line no-scrollbar">
+          <button type="button" onclick="switchAdminSubTab('billing')" id="subtab-billing" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-garg-forest text-white whitespace-nowrap transition-colors">
+            🧾 Bill Generator &amp; Report
+          </button>
+          <button type="button" onclick="switchAdminSubTab('catalogue')" id="subtab-catalogue" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-garg-line text-zinc-700 hover:bg-zinc-50 whitespace-nowrap transition-colors">
+            👔 Catalogue Manager
+          </button>
+          <button type="button" onclick="switchAdminSubTab('inquiries')" id="subtab-inquiries" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-garg-line text-zinc-700 hover:bg-zinc-50 whitespace-nowrap transition-colors flex items-center gap-2">
+            <span>📐 Customer Orders</span>
+            <span id="admin-tab-inq-count" class="px-2 py-0.5 rounded-full text-[11px] bg-garg-gold/25 text-garg-forestDark font-extrabold">0</span>
+          </button>
+          <button type="button" onclick="switchAdminSubTab('settings')" id="subtab-settings" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-garg-line text-zinc-700 hover:bg-zinc-50 whitespace-nowrap transition-colors">
+            ⚙️ Store Settings
+          </button>
+        </div>
+
+        <!-- ADMIN TAB 1: INTEGRATED HINDI/ENGLISH BILL GENERATOR & SALES REPORT -->
+        <div id="admin-panel-billing">
+          <div class="bill-scope">
+            <div class="bill-wrap">
+              <header class="bill-top">
+                <div id="logoPreview" style="display:none;margin-bottom:8px">
+                  <img id="logoImage" alt="दुकान का लोगो" style="max-width:90px;max-height:72px;object-fit:contain;background:white;border-radius:10px;padding:4px;margin:auto">
+                </div>
+                <div id="defaultBillCrest" style="margin-bottom:6px">
+                  <svg viewBox="0 0 120 44" style="width:76px;height:28px;margin:auto;display:block" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M46 24L41 11L52 17L60 7L68 17L79 11L74 24H46Z" fill="#c79b48"/>
+                    <rect x="46" y="25.5" width="28" height="2.5" rx="1.2" fill="#e5d3a8"/>
+                    <path d="M46 34C36 28 22 30 20 37C19 41 25 43 29 40M74 34C84 28 98 30 100 37C101 41 95 43 91 40" stroke="#c79b48" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="brand" id="shopTitle">GARG</div>
+                <div class="sub">TAILOR &amp; SELECTION</div>
+                <div class="tagline-sub">EXCELLENCE &amp; QUALITY</div>
+                <div id="shopAddressView" style="font-size:12px;margin-top:8px;color:#e5d3a8"></div>
+                <div id="shopPhoneView" style="font-size:12px;margin-top:3px;color:#e5d3a8"></div>
+                <div style="font-size:12px;margin-top:10px;font-weight:700;letter-spacing:1px" id="headerDocType">BILL / रसीद</div>
+              </header>
+
+              <main class="bill-panel">
+                <!-- Billing Sub-Tabs -->
+                <div class="bill-tabs no-print">
+                  <button type="button" class="bill-tab-btn active" id="tabBillBtn" onclick="switchBillTab('bill')">🧾 नया / एडिट बिल</button>
+                  <button type="button" class="bill-tab-btn" id="tabRepBtn" onclick="switchBillTab('report')">📊 बिक्री रिपोर्ट (दिन / महीना)</button>
+                </div>
+
+                <!-- SUB-TAB 1: BILL FORM -->
+                <div id="billSection">
+                  <div class="no-print" style="background:#f7f9f7;padding:12px;border-radius:12px;border:1px solid #dce4e0">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                      <strong style="color:var(--green);font-size:13px">दुकान की जानकारी व सुरक्षा</strong>
+                      <button type="button" class="bill-btn light" style="padding:5px 10px;font-size:12px" onclick="openChangePasswordModal()">🔑 पासवर्ड बदलें</button>
+                    </div>
+                    <div class="bill-grid" style="margin-top:10px">
+                      <div class="bill-field"><label>दुकान का नाम</label><input id="shopName" value="GARG TAILOR & SELECTION" placeholder="दुकान का नाम"></div>
+                      <div class="bill-field"><label>दुकान का मोबाइल नंबर</label><input id="shopPhone" type="tel" placeholder="मोबाइल नंबर"></div>
+                      <div class="bill-field" style="grid-column:1/-1"><label>दुकान का पता</label><input id="shopAddress" placeholder="दुकान का पूरा पता"></div>
+                      <div class="bill-field" style="grid-column:1/-1"><label>कस्टम लोगो अपलोड करें (वैकल्पिक)</label><input id="logoFile" type="file" accept="image/*"></div>
+                    </div>
+                    <div class="bill-note">दुकान की जानकारी और सभी बिल इसी ब्राउज़र में सुरक्षित रहेंगे।</div>
+                  </div>
+
+                  <div class="bill-grid" style="margin-top:16px">
+                    <div class="bill-field"><label>बिल नंबर (बदला जा सकता है)</label><input id="billNo" placeholder="जैसे GT-0001"></div>
+                    <div class="bill-field">
+                      <label>तारीख (चुनने के लिए क्लिक करें)</label>
+                      <div class="date-box" onclick="openPicker('date')">
+                        <span class="date-display" id="dateView">DD-MM-YYYY</span>
+                        <span class="cal-icon">📅</span>
+                        <input id="date" type="date" onchange="syncDateDisplay('date','dateView')">
+                      </div>
+                    </div>
+                    <div class="bill-field"><label>ग्राहक का नाम</label><input id="customer" placeholder="ग्राहक का नाम"></div>
+                    <div class="bill-field"><label>मोबाइल नंबर (WhatsApp)</label><input id="phone" type="tel" inputmode="tel" placeholder="10 अंकों का नंबर"></div>
+                  </div>
+
+                  <h2>सिलाई / काम का विवरण</h2>
+                  <div style="overflow-x:auto">
+                    <table class="bill-items">
+                      <thead>
+                        <tr>
+                          <th>काम / कपड़े का नाम</th>
+                          <th>नग</th>
+                          <th>रेट ₹</th>
+                          <th style="text-align:right">रकम ₹</th>
+                          <th class="remove-col"></th>
+                        </tr>
+                      </thead>
+                      <tbody id="rows"></tbody>
+                    </table>
+                  </div>
+                  <div class="bill-btnrow no-print">
+                    <button type="button" class="bill-btn light" onclick="addRow()">＋ सामान / काम जोड़ें</button>
+                  </div>
+
+                  <div class="bill-summary">
+                    <div class="bill-sumrow total"><span>कुल रकम</span><span id="grand">₹0.00</span></div>
+                    <div class="bill-sumrow"><span>एडवांस मिला (₹)</span><input id="advance" type="number" min="0" value="0" style="width:110px;text-align:right;padding:6px" oninput="calculate()"></div>
+                    <div class="bill-sumrow" style="font-weight:800;color:#a33125"><span>बाकी रकम</span><span id="balance">₹0.00</span></div>
+                  </div>
+
+                  <h2>डिलीवरी और अन्य जानकारी</h2>
+                  <div class="bill-grid">
+                    <div class="bill-field">
+                      <label>डिलीवरी की तारीख (चुनने के लिए क्लिक करें)</label>
+                      <div class="date-box" onclick="openPicker('delivery')">
+                        <span class="date-display empty" id="deliveryView">तारीख चुनें</span>
+                        <span class="cal-icon">📅</span>
+                        <input id="delivery" type="date" onchange="syncDateDisplay('delivery','deliveryView')">
+                      </div>
+                    </div>
+                    <div class="bill-field"><label>पेमेंट का तरीका</label><input id="payment" placeholder="Cash / UPI"></div>
+                  </div>
+                  <div class="bill-field" style="margin-top:12px"><label>नोट / खास निर्देश</label><textarea id="notes" placeholder="जैसे: फिटिंग, डिजाइन, कपड़ा ग्राहक का है आदि"></textarea></div>
+
+                  <div class="bill-btnrow no-print">
+                    <button type="button" class="bill-btn primary" onclick="saveAndWhatsApp()">💾 सेव करें व WhatsApp पर भेजें</button>
+                    <button type="button" class="bill-btn gold" onclick="saveAndPrint()">💾 सेव करें व PDF / प्रिंट</button>
+                    <button type="button" class="bill-btn light" onclick="saveBillOnly()">💾 सिर्फ सेव करें</button>
+                    <button type="button" class="bill-btn light" onclick="newBill()">＋ नया बिल</button>
+                  </div>
+                  <p class="bill-note no-print"><strong>नोट:</strong> WhatsApp, Print या 'सिर्फ सेव करें' दबाते ही यह बिल अपने आप आपकी बिक्री रिपोर्ट में जुड़ जाएगा।</p>
+                </div>
+
+                <!-- SUB-TAB 2: SALES REPORT -->
+                <div id="reportSection" style="display:none">
+                  <div class="no-print" style="background:#f7f9f7;padding:12px;border-radius:12px;border:1px solid #dce4e0">
+                    <strong style="color:var(--green);font-size:13px">रिपोर्ट फ़िल्टर चुनें</strong>
+                    <div class="bill-grid" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+                      <div class="bill-field">
+                        <label>रिपोर्ट का प्रकार</label>
+                        <select id="repType" onchange="toggleFilterInputs();renderReport()">
+                          <option value="day">दिन के हिसाब से (Daily)</option>
+                          <option value="month" selected>महीने के हिसाब से (Monthly)</option>
+                          <option value="all">अब तक के सभी बिल (All)</option>
+                        </select>
+                      </div>
+                      <div class="bill-field" id="dayFilterBox" style="display:none">
+                        <label>तारीख चुनें</label>
+                        <div class="date-box" onclick="openPicker('repDate')">
+                          <span class="date-display" id="repDateView">DD-MM-YYYY</span>
+                          <span class="cal-icon">📅</span>
+                          <input type="date" id="repDate" onchange="syncDateDisplay('repDate','repDateView');renderReport()">
+                        </div>
+                      </div>
+                      <div class="bill-field" id="monthFilterBox">
+                        <label>महीना चुनें</label>
+                        <div class="date-box" onclick="openPicker('repMonth')">
+                          <span class="date-display" id="repMonthView">MM-YYYY</span>
+                          <span class="cal-icon">📅</span>
+                          <input type="month" id="repMonth" onchange="syncMonthDisplay('repMonth','repMonthView');renderReport()">
+                        </div>
+                      </div>
+                      <div class="bill-field">
+                        <label>नाम / बिल नंबर खोजें</label>
+                        <input type="text" id="repSearch" placeholder="नाम या GT-0001" oninput="renderReport()">
+                      </div>
+                    </div>
+                    <div class="bill-btnrow" style="margin-top:10px">
+                      <button type="button" class="bill-btn gold" onclick="window.print()">🖨️ रिपोर्ट प्रिंट / PDF</button>
+                      <button type="button" class="bill-btn light" onclick="exportBackup()">⬇️ बैकअप डाउनलोड (JSON)</button>
+                      <button type="button" class="bill-btn light" onclick="document.getElementById('importFile').click()">⬆️ बैकअप रिस्टोर</button>
+                      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(this)">
+                    </div>
+                  </div>
+
+                  <h2 id="repHeading">मासिक बिक्री रिपोर्ट</h2>
+                  <div class="bill-stat-grid">
+                    <div class="bill-stat-card"><div class="lbl">कुल बिल</div><div class="val" id="statCount">0</div></div>
+                    <div class="bill-stat-card"><div class="lbl">कुल बिक्री (रकम)</div><div class="val" id="statTotal">₹0</div></div>
+                    <div class="bill-stat-card"><div class="lbl">कुल जमा (एडवांस)</div><div class="val" id="statPaid">₹0</div></div>
+                    <div class="bill-stat-card due"><div class="lbl">कुल बाकी रकम</div><div class="val" id="statDue">₹0</div></div>
+                  </div>
+
+                  <div style="overflow-x:auto">
+                    <table class="rep-table">
+                      <thead>
+                        <tr>
+                          <th>बिल नं.</th>
+                          <th>तारीख</th>
+                          <th>नाम</th>
+                          <th>कुल रकम</th>
+                          <th>जमा</th>
+                          <th>बाकी</th>
+                          <th class="no-print">एक्शन</th>
+                        </tr>
+                      </thead>
+                      <tbody id="repRows"></tbody>
+                    </table>
+                  </div>
+                  <div id="noRepMsg" style="text-align:center;color:var(--muted);padding:20px;display:none">इस तारीख/महीने में कोई बिल रिकॉर्ड नहीं मिला।</div>
+                </div>
+
+                <div class="bill-footer">
+                  <span id="footerShopName">GARG TAILOR &amp; SELECTION</span> — Excellence &amp; Quality की तरफ से धन्यवाद! 🙏<br>
+                  कृपया अपनी रसीद संभालकर रखें।
+                </div>
+              </main>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 2: CATALOGUE MANAGER -->
+        <div id="admin-panel-catalogue" class="hidden space-y-5">
+          <div class="bg-white rounded-3xl border border-garg-line p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-garg-forestDark">Catalogue</h3>
+              <p class="text-xs text-garg-muted mt-0.5">Add new garments, edit tailoring rates, toggle stock, or switch between Custom Made-to-Measure and Readymade.</p>
+            </div>
+            <button type="button" onclick="openProductFormModal(null)" class="px-5 py-2.5 rounded-xl bg-garg-forest text-white text-xs sm:text-sm font-bold hover:bg-garg-forestDark transition-colors shrink-0">
+              + Add New Garment
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-garg-line overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-garg-ivory border-b border-garg-line text-[11px] uppercase tracking-wider text-garg-muted">
+                    <th class="py-3.5 px-4">Garment</th>
+                    <th class="py-3.5 px-4">Category</th>
+                    <th class="py-3.5 px-4">Mode</th>
+                    <th class="py-3.5 px-4">Price (₹)</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-catalogue-tbody" class="divide-y divide-garg-line"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 3: CUSTOMER BESPOKE ORDERS -->
+        <div id="admin-panel-inquiries" class="hidden space-y-5">
+          <div class="bg-white rounded-3xl border border-garg-line p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-garg-forestDark">Customer Bespoke Orders &amp; Measurement Bookings</h3>
+              <p class="text-xs text-garg-muted mt-0.5">Click <strong>Create Bill</strong> on any order to auto-fill customer details directly into the Bill Generator.</p>
+            </div>
+            <button type="button" onclick="markAllInquiriesSeen()" class="px-4 py-2 rounded-xl border border-garg-line text-xs font-bold text-garg-forest hover:bg-garg-ivory">
+              Mark All as Seen
+            </button>
+          </div>
+
+          <div id="admin-inquiries-list" class="space-y-4"></div>
+        </div>
+
+        <!-- ADMIN TAB 4: STORE & BRAND SETTINGS -->
+        <div id="admin-panel-settings" class="hidden">
+          <div class="bg-white rounded-3xl border border-garg-line p-6 sm:p-8 max-w-2xl space-y-5">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-garg-forestDark">Store &amp; Catalogue Display Settings</h3>
+              <p class="text-xs text-garg-muted mt-0.5">Customize your main page welcome headline and store WhatsApp contact.</p>
+            </div>
+
+            <form onsubmit="saveStoreSettings(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">Welcome Headline</label>
+                <input type="text" id="set-headline" required class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm focus:outline-none focus:border-garg-forest">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">Welcome Sub-headline</label>
+                <input type="text" id="set-subheadline" required class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm focus:outline-none focus:border-garg-forest">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">Store WhatsApp Number (with 91 country code)</label>
+                <input type="tel" id="set-whatsapp" placeholder="919876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm focus:outline-none focus:border-garg-forest">
+              </div>
+              <div class="pt-2 flex flex-wrap items-center gap-3">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-garg-forest text-white text-xs sm:text-sm font-bold hover:bg-garg-forestDark">
+                  Save Store Settings
+                </button>
+                <button type="button" onclick="resetDefaultCatalogue()" class="px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100">
+                  Restore Default 8 Garments
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+
+  <!-- ==================== MODAL 1: ADMIN PASSWORD GATE ==================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-garg-forestDark/85 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl border border-garg-gold/40 w-full max-w-sm p-6 sm:p-7 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-garg-forest text-garg-gold flex items-center justify-center mx-auto mb-4 shadow-sm">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <h3 class="font-serif text-xl font-bold text-garg-forestDark tracking-wide">GARG — TAILOR &amp; SELECTION</h3>
+      <p class="text-xs text-garg-muted mt-1 mb-4">Admin Panel व Bill System खोलने के लिए पासवर्ड दर्ज करें</p>
+
+      <div class="mb-4 p-2.5 rounded-xl bg-amber-50 border border-garg-gold/40 text-[11px] text-zinc-700">
+        Default Password: <code class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-amber-200">garg1234</code>
+      </div>
+
+      <form onsubmit="submitAuthUnlock(event)" class="space-y-3">
+        <input type="password" id="auth-pass-input" required placeholder="पासवर्ड डालें (garg1234)" class="w-full px-4 py-3 rounded-xl border border-garg-line text-center text-base focus:outline-none focus:border-garg-forest">
+        <p id="auth-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 py-2 px-3 rounded-lg border border-red-100">गलत पासवर्ड! कृपया फिर से कोशिश करें।</p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-garg-forest text-white text-sm font-bold hover:bg-garg-forestDark transition-colors">
+          लॉगिन करें (Unlock)
+        </button>
+      </form>
+
+      <button type="button" onclick="cancelAuthModal()" class="mt-4 text-xs font-semibold text-garg-muted hover:text-garg-forestDark">
+        ← मुख्य कैटलॉग पर वापस जाएं
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 2: ADMIN NEW ORDERS POP-UP ==================== -->
+  <div id="admin-welcome-orders-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl border border-garg-gold/50 w-full max-w-md p-6 sm:p-7 shadow-2xl text-center relative">
+      <button type="button" onclick="closeAdminWelcomeOrdersModal()" class="absolute right-4 top-4 p-2 rounded-xl text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100" aria-label="Close">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="w-14 h-14 rounded-2xl bg-garg-forest text-garg-gold flex items-center justify-center mx-auto mb-3 shadow-md border border-garg-gold/40">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      </div>
+
+      <span class="px-3 py-1 rounded-full bg-garg-gold/20 text-garg-forestDark text-[10px] font-extrabold uppercase tracking-widest">
+        GARG Admin Notification
+      </span>
+      <h3 class="font-serif text-2xl font-bold text-garg-forestDark mt-2">Customer Orders Update</h3>
+      <p id="admin-welcome-orders-subtitle" class="text-xs text-garg-muted mt-1">
+        यहाँ आपके स्टोर पर आए ग्राहक ऑर्डर्स की जानकारी है
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 my-5">
+        <div class="p-4 rounded-2xl bg-garg-ivory border border-garg-line">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-garg-muted block">New Orders</span>
+          <span id="welcome-new-orders-count" class="text-3xl font-extrabold text-garg-forest mt-1 block">0</span>
+        </div>
+        <div class="p-4 rounded-2xl bg-garg-ivory border border-garg-line">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-garg-muted block">Total Orders</span>
+          <span id="welcome-total-orders-count" class="text-3xl font-extrabold text-garg-goldDark mt-1 block">0</span>
+        </div>
+      </div>
+
+      <div id="welcome-latest-order-preview" class="hidden mb-5 p-3.5 rounded-2xl bg-amber-50/90 border border-garg-gold/40 text-left text-xs">
+        <p class="font-bold text-garg-forestDark" id="welcome-latest-order-title">Latest Order</p>
+        <p class="text-zinc-600 mt-0.5" id="welcome-latest-order-meta"></p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button type="button" onclick="goToOrdersFromWelcomePopup()" class="flex-1 py-3 px-4 rounded-xl bg-garg-forest text-white text-xs sm:text-sm font-bold hover:bg-garg-forestDark transition-colors">
+          📐 View Customer Orders
+        </button>
+        <button type="button" onclick="closeAdminWelcomeOrdersModal()" class="py-3 px-4 rounded-xl border border-garg-line text-zinc-700 text-xs sm:text-sm font-bold hover:bg-zinc-50 transition-colors">
+          Continue to Billing
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 3: CHANGE PASSWORD MODAL (NO PROMPT/ALERT) ==================== -->
+  <div id="change-pass-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl border border-garg-line w-full max-w-sm p-6 shadow-2xl">
+      <h3 class="font-serif text-xl font-bold text-garg-forestDark mb-1">पासवर्ड बदलें (Change Password)</h3>
+      <p class="text-xs text-garg-muted mb-4">डिफ़ॉल्ट पासवर्ड: <strong>garg1234</strong></p>
+      <form onsubmit="submitChangePassword(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">पुराना पासवर्ड</label>
+          <input type="password" id="cp-old" required class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">नया पासवर्ड (कम से कम 4 अक्षर)</label>
+          <input type="password" id="cp-new" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm">
+        </div>
+        <p id="cp-err" class="hidden text-xs font-semibold text-red-600"></p>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeChangePasswordModal()" class="flex-1 py-2.5 rounded-xl border border-garg-line text-xs font-bold">रद्द करें</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-garg-forest text-white text-xs font-bold">सेव करें</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 4: BESPOKE CUSTOMIZE & BOOK MODAL (NO HOME VISIT) ==================== -->
+  <div id="bespoke-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-xs overflow-y-auto">
+    <div class="bg-white rounded-3xl border border-garg-gold/40 w-full max-w-lg p-6 sm:p-7 shadow-2xl my-8 relative">
+      <button type="button" onclick="closeBespokeModal()" class="absolute right-4 top-4 p-2 rounded-xl text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100" aria-label="Close">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="mb-4">
+        <span class="px-2.5 py-1 rounded-full bg-garg-gold/20 text-garg-forestDark text-[10px] font-extrabold uppercase tracking-wider">Bespoke Tailoring Order</span>
+        <h3 id="bespoke-modal-title" class="font-serif text-2xl font-bold text-garg-forestDark mt-1.5">Customize &amp; Book</h3>
+        <p id="bespoke-modal-subtitle" class="text-xs text-garg-muted mt-0.5">Select your fit, fabric option, and measurement preference.</p>
+      </div>
+
+      <form onsubmit="submitBespokeOrder(event)" class="space-y-3.5">
+        <!-- Garment Selector if opened generally -->
+        <div id="bespoke-garment-select-wrap">
+          <label class="block text-xs font-bold text-zinc-700 mb-1">Select Garment</label>
+          <select id="bespoke-garment-select" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-xs sm:text-sm font-semibold bg-white focus:outline-none focus:border-garg-forest"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Full Name *</label>
+            <input type="text" id="bespoke-cust-name" required placeholder="e.g. Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-xs sm:text-sm focus:outline-none focus:border-garg-forest">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Mobile / WhatsApp *</label>
+            <input type="tel" id="bespoke-cust-phone" required placeholder="10-digit number" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-xs sm:text-sm focus:outline-none focus:border-garg-forest">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Silhouette Fit</label>
+            <select id="bespoke-fit" class="w-full px-3 py-2.5 rounded-xl border border-garg-line text-xs font-semibold bg-white focus:outline-none focus:border-garg-forest">
+              <option value="Tailored Regular Fit">Tailored Regular Fit</option>
+              <option value="Sharp Slim Fit">Sharp Slim Fit</option>
+              <option value="Classic Comfort Fit">Classic Comfort Fit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Fabric Option</label>
+            <select id="bespoke-fabric-source" class="w-full px-3 py-2.5 rounded-xl border border-garg-line text-xs font-semibold bg-white focus:outline-none focus:border-garg-forest">
+              <option value="Select From GARG Store">Select From GARG Store</option>
+              <option value="Bring Own Fabric (Stitching Only)">Bring Own Fabric (Stitching Only)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Measurement Preference (STRICTLY 2 OPTIONS — NO HOME VISIT) -->
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">Measurement Preference</label>
+          <select id="bespoke-meas-mode" onchange="toggleBespokeMeasurementInputs()" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-xs sm:text-sm font-semibold bg-white focus:outline-none focus:border-garg-forest">
+            <option value="In-Store Appointment">In-Store Appointment at GARG Atelier</option>
+            <option value="Enter Measurements Now">Enter Measurements Now (Inches)</option>
+          </select>
+        </div>
+
+        <!-- Optional Measurement Inputs in Inches -->
+        <div id="bespoke-meas-fields" class="hidden p-3.5 rounded-2xl bg-garg-ivory border border-garg-line space-y-2.5">
+          <p class="text-[11px] font-bold text-garg-forest uppercase tracking-wider">Body Measurements (in Inches)</p>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-garg-muted">Chest</label>
+              <input type="text" id="m-chest" placeholder="40" class="w-full px-2.5 py-1.5 rounded-lg border border-garg-line text-xs text-center">
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-garg-muted">Waist</label>
+              <input type="text" id="m-waist" placeholder="34" class="w-full px-2.5 py-1.5 rounded-lg border border-garg-line text-xs text-center">
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-garg-muted">Shoulder</label>
+              <input type="text" id="m-shoulder" placeholder="18" class="w-full px-2.5 py-1.5 rounded-lg border border-garg-line text-xs text-center">
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-garg-muted">Sleeve</label>
+              <input type="text" id="m-sleeve" placeholder="25" class="w-full px-2.5 py-1.5 rounded-lg border border-garg-line text-xs text-center">
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-garg-muted">Length</label>
+              <input type="text" id="m-length" placeholder="30" class="w-full px-2.5 py-1.5 rounded-lg border border-garg-line text-xs text-center">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">Style &amp; Customization Notes</label>
+          <textarea id="bespoke-notes" rows="2" placeholder="Lapel style, buttons, collar preference, event date..." class="w-full px-3.5 py-2 rounded-xl border border-garg-line text-xs sm:text-sm focus:outline-none focus:border-garg-forest"></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-garg-forest text-white text-xs sm:text-sm font-bold hover:bg-garg-forestDark transition-colors">
+            Confirm Bespoke Booking
+          </button>
+          <button type="button" onclick="closeBespokeModal()" class="py-3 px-4 rounded-xl border border-garg-line text-xs sm:text-sm font-bold text-zinc-700 hover:bg-zinc-50">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 5: ADD / EDIT GARMENT MODAL (ADMIN) ==================== -->
+  <div id="product-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-xs overflow-y-auto">
+    <div class="bg-white rounded-3xl border border-garg-line w-full max-w-lg p-6 sm:p-7 shadow-2xl my-8 relative">
+      <button type="button" onclick="closeProductFormModal()" class="absolute right-4 top-4 p-2 rounded-xl text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100" aria-label="Close">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <h3 id="prod-modal-title" class="font-serif text-2xl font-bold text-garg-forestDark mb-4">Add New Bespoke Garment</h3>
+
+      <form onsubmit="saveProductFromForm(event)" class="space-y-3.5">
+        <input type="hidden" id="prod-edit-id">
+
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">Garment Name *</label>
+          <input type="text" id="prod-name" required placeholder="e.g. Royal Velvet Bandhgala Sherwani" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Category *</label>
+            <select id="prod-category" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm bg-white">
+              <option value="Formals & Suits">Formals &amp; Suits</option>
+              <option value="Blazers">Blazers</option>
+              <option value="Sherwani">Sherwani</option>
+              <option value="Indo-Western">Indo-Western</option>
+              <option value="Trousers (Pant)">Trousers (Pant)</option>
+              <option value="Shirts">Shirts</option>
+              <option value="Kurta">Kurta</option>
+              <option value="Pathani">Pathani</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Tailoring Mode</label>
+            <select id="prod-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm bg-white">
+              <option value="Custom">Custom Made-to-Measure</option>
+              <option value="Readymade">Readymade</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Starting Price (₹) *</label>
+            <input type="number" id="prod-price" required min="0" placeholder="4500" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Stitching Days</label>
+            <input type="text" id="prod-days" placeholder="7-10 Days" value="7-10 Days" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">Fabric &amp; Craft Description *</label>
+          <input type="text" id="prod-fabric" required placeholder="e.g. Super 130s Italian Merino Wool • Half-Canvas" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Image URL (Optional)</label>
+            <input type="url" id="prod-img" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm">
+            <input type="file" id="prod-image-file" accept="image/*" class="hidden" onchange="previewGarmentImageUpload(event)">
+            <button type="button" onclick="document.getElementById('prod-image-file').click()" class="mt-2 px-3.5 py-2 rounded-xl border border-garg-line text-xs font-bold text-garg-forestDark hover:bg-zinc-50">Upload Garment Image</button>
+            <p id="prod-image-upload-name" class="text-[11px] text-garg-muted mt-1">No image selected</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Availability</label>
+            <select id="prod-stock" class="w-full px-3.5 py-2.5 rounded-xl border border-garg-line text-sm bg-white">
+              <option value="true">Available for Custom Order</option>
+              <option value="false">Fabric Out of Stock</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-3">
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-garg-forest text-white text-sm font-bold hover:bg-garg-forestDark">Save Garment</button>
+          <button type="button" onclick="closeProductFormModal()" class="py-3 px-4 rounded-xl border border-garg-line text-sm font-bold text-zinc-700">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-garg-forestDark text-white border border-garg-gold/50 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold"></div>
+
+
+  <!-- ==================== COMPLETE APPLICATION & BILLING JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const money = (n) => '₹' + (Number(n) || 0).toFixed(2);
+
+      const STORAGE_KEYS = {
+        CATALOGUE: 'garg_catalogue_v2',
+        INQUIRIES: 'garg_inquiries_v2',
+        SETTINGS: 'garg_settings_v2',
+        SEEN_ORDERS: 'garg_seen_orders_count_v2',
+        PASS: 'gargTailorPass',
+        SESSION: 'gargTailorUnlocked',
+        BILL_COUNTER: 'gargTailorBill',
+        BILL_HISTORY: 'gargTailorHistory',
+        SHOP_INFO: 'gargTailorShopInfo',
+        SHOP_LOGO: 'gargTailorLogo'
+      };
+
+      const DEFAULT_PASS = 'garg1234';
+
+      const CATEGORIES = [
+        'All',
+        'Formals & Suits',
+        'Blazers',
+        'Sherwani',
+        'Indo-Western',
+        'Trousers (Pant)',
+        'Shirts',
+        'Kurta',
+        'Pathani'
+      ];
+
+      const DEFAULT_SETTINGS = {
+        headline: "Bespoke Men's Tailoring.",
+        subheadline: "Custom made-to-measure suits, blazers, sherwanis, Indo-Westerns, trousers, shirts, kurtas & Pathanis.",
+        whatsappPhone: '919876543210'
+      };
+
+      const DEFAULT_CATALOGUE = [
+        {
+          id: 'garg-101',
+          name: 'Bespoke Three-Piece Executive Suit',
+          category: 'Formals & Suits',
+          mode: 'Custom',
+          price: 11500,
+          days: '10-14 Days',
+          fabric: 'Super 130s Italian Wool Blend • Hand-Basted Lapels',
+          inStock: true,
+          image: ''
+        },
+        {
+          id: 'garg-102',
+          name: 'Royal Structured Club Blazer',
+          category: 'Blazers',
+          mode: 'Custom',
+          price: 6800,
+          days: '7-10 Days',
+          fabric: 'Textured Herringbone Worsted • Brass Crest Buttons',
+          inStock: true,
+          image: ''
+        },
+        {
+          id: 'garg-103',
+          name: 'Maharaja Zardosi Ceremonial Sherwani',
+          category: 'Sherwani',
+          mode: 'Custom',
+          price: 16500,
+          days: '14-18 Days',
+          fabric: 'Raw Banarasi Silk • Antique Gold Threadwork',
+          inStock: true,
+          image: ''
+        },
+        {
+          id: 'garg-104',
+          name: 'Asymmetric Draped Indo-Western Set',
+          category: 'Indo-Western',
+          mode: 'Custom',
+          price: 9800,
+          days: '10-12 Days',
+          fabric: 'Jacquard Silk-Viscose • Mandarin Bandhgala Collar',
+          inStock: true,
+          image: ''
+        },
+        {
+          id: 'garg-105',
+          name: 'Gurkha & Pleated Formal Trousers (Pant)',
+          category: 'Trousers (Pant)',
+          mode: 'Custom',
+          price: 2200,
+          days: '4-6 Days',
+          fabric: 'Stretch Terry-Rayon & Worsted Twill • Custom Waistband',
+          inStock: true,
+          image: ''
+        },
+        {
+          id: 'garg-106',
+          name: 'Egyptian Giza Cotton Dress Shirt',
+          category: 'Shirts',
+          mode: 'Custom',
+          price: 1850,
+          days: '4-5 Days',
+          fabric: '100% 2-Ply Giza Cotton • French or Cutaway Collar',
+          inStock: true,
+          image: ''
+        },
+        {
+          id: 'garg-107',
+          name: 'Festive Silk-Linen Pintuck Kurta Set',
+          category: 'Kurta',
+          mode: 'Custom',
+          price: 3200,
+          days: '5-7 Days',
+          fabric: 'Breathable Mulberry Linen • Hand-stitched Placket',
+          inStock: true,
+          image: ''
+        },
+        {
+          id: 'garg-108',
+          name: 'Classic Royal Cotton-Linen Pathani Suit',
+          category: 'Pathani',
+          mode: 'Custom',
+          price: 3600,
+          days: '5-7 Days',
+          fabric: 'Heavyweight Washed Linen • Epaulette Shoulder Detail',
+          inStock: true,
+          image: ''
+        }
+      ];
+
+      // State
+      let catalogue = [];
+      let inquiries = [];
+      let storeSettings = Object.assign({}, DEFAULT_SETTINGS);
+      let activeCategory = 'All';
+      let searchQuery = '';
+      let modeFilter = 'Custom';
+      let activeAppMode = 'catalogue';
+      let pendingAuthCallback = null;
+      let toastTimer = null;
+
+      // Safe JSON Storage Helpers
+      function readJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed !== null && parsed !== undefined ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          showToast('Storage limit reached in browser.');
+        }
+      }
+
+      function escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = $('toast-banner');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 3200);
+      }
+
+      // Garment Illustration SVG Helper (guarantees crisp visual card even without external URLs)
+      function getCategoryArtworkSVG(category) {
+        const badges = {
+          'Formals & Suits': { tag: 'BESPOKE SUIT', icon: '<path d="M36 16L48 24V76H20V24L36 16ZM48 24L60 16L76 24V76H48V24ZM42 22L48 44L54 22" stroke="#c79b48" stroke-width="2.5" fill="none"/>' },
+          'Blazers': { tag: 'CLUB BLAZER', icon: '<path d="M28 18L48 26L68 18L76 30V74H20V30L28 18ZM48 26V74" stroke="#c79b48" stroke-width="2.5" fill="none"/>' },
+          'Sherwani': { tag: 'ROYAL SHERWANI', icon: '<path d="M34 16H62L74 28V80H22V28L34 16ZM48 16V80M43 28H53M43 38H53M43 48H53" stroke="#c79b48" stroke-width="2.5" fill="none"/>' },
+          'Indo-Western': { tag: 'INDO-WESTERN', icon: '<path d="M34 16H62L74 28V78H22V28L34 16ZM38 16L58 52V78" stroke="#c79b48" stroke-width="2.5" fill="none"/>' },
+          'Trousers (Pant)': { tag: 'TAILORED PANT', icon: '<path d="M30 16H66L70 80H52L48 42L44 80H26L30 16Z" stroke="#c79b48" stroke-width="2.5" fill="none"/>' },
+          'Shirts': { tag: 'BESPOKE SHIRT', icon: '<path d="M34 16L48 24L62 16L76 28L68 38L64 34V78H32V34L28 38L20 28L34 16ZM48 24V78" stroke="#c79b48" stroke-width="2.5" fill="none"/>' },
+          'Kurta': { tag: 'HANDCRAFT KURTA', icon: '<path d="M34 16H62L76 28L68 38L64 34V80H32V34L28 38L20 28L34 16ZM48 16V46" stroke="#c79b48" stroke-width="2.5" fill="none"/>' },
+          'Pathani': { tag: 'ROYAL PATHANI', icon: '<path d="M32 16H64L78 28L70 38L64 34V80H32V34L26 38L18 28L32 16ZM48 16V44M36 42H44V52H36V42ZM52 42H60V52H52V42Z" stroke="#c79b48" stroke-width="2.5" fill="none"/>' }
+        };
+        const cfg = badges[category] || badges['Formals & Suits'];
+        return `
+          <div class="w-full h-44 bg-gradient-to-br from-garg-forestDark via-garg-forest to-garg-forestDark flex flex-col items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#c79b48_1px,transparent_1px)] [background-size:14px_14px]"></div>
+            <svg viewBox="0 0 96 96" class="w-20 h-20 relative z-10">${cfg.icon}</svg>
+            <span class="relative z-10 mt-1 text-[10px] font-bold tracking-[0.22em] text-garg-goldLight uppercase">${cfg.tag}</span>
+          </div>
+        `;
+      }
+
+      // ==================== LOAD & SAVE STATE ====================
+      function loadAllState() {
+        const storedCat = readJSON(STORAGE_KEYS.CATALOGUE, null);
+        if (Array.isArray(storedCat) && storedCat.length > 0) {
+          catalogue = storedCat;
+        } else {
+          catalogue = DEFAULT_CATALOGUE.slice();
+          writeJSON(STORAGE_KEYS.CATALOGUE, catalogue);
+        }
+
+        const storedInq = readJSON(STORAGE_KEYS.INQUIRIES, []);
+        inquiries = Array.isArray(storedInq) ? storedInq : [];
+
+        const storedSettings = readJSON(STORAGE_KEYS.SETTINGS, {});
+        storeSettings = Object.assign({}, DEFAULT_SETTINGS, storedSettings);
+      }
+
+      function applyStoreSettingsToUI() {
+        if ($('hero-headline')) $('hero-headline').textContent = storeSettings.headline;
+        if ($('hero-subheadline')) $('hero-subheadline').textContent = storeSettings.subheadline;
+      }
+
+      function updateBadgesAndStatus() {
+        const totalInq = inquiries.length;
+        const seenInq = Number(localStorage.getItem(STORAGE_KEYS.SEEN_ORDERS) || 0);
+        const unseen = Math.max(0, totalInq - seenInq);
+
+        const sideBadge = $('sidebar-inquiry-badge');
+        if (sideBadge) {
+          if (unseen > 0) {
+            sideBadge.textContent = unseen + ' New';
+            sideBadge.classList.remove('hidden');
+          } else if (totalInq > 0) {
+            sideBadge.textContent = String(totalInq);
+            sideBadge.classList.remove('hidden');
+          } else {
+            sideBadge.classList.add('hidden');
+          }
+        }
+
+        const tabCount = $('admin-tab-inq-count');
+        if (tabCount) tabCount.textContent = String(totalInq);
+
+        const unlocked = sessionStorage.getItem(STORAGE_KEYS.SESSION) === '1';
+        const statusPill = $('sidebar-admin-status');
+        if (statusPill) {
+          if (unlocked) statusPill.classList.remove('hidden');
+          else statusPill.classList.add('hidden');
+        }
+      }
+
+      // ==================== SIDEBAR & CATALOGUE RENDERING ====================
+      function renderSidebarAndPills() {
+        const sideList = $('sidebar-category-list');
+        const pillWrap = $('category-pills');
+        if (!sideList || !pillWrap) return;
+
+        sideList.innerHTML = '';
+        pillWrap.innerHTML = '';
+
+        CATEGORIES.forEach((cat) => {
+          const isActive = activeCategory === cat && activeAppMode === 'catalogue';
+          const count = cat === 'All' ? catalogue.length : catalogue.filter(i => i.category === cat).length;
+
+          // Sidebar Item
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isActive
+            ? 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-garg-gold text-garg-forestDark shadow-xs transition-colors'
+            : 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/10 hover:text-white transition-colors';
+          btn.innerHTML = `
+            <span>${cat === 'All' ? 'All Bespoke Collections' : escapeHTML(cat)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full ${isActive ? 'bg-garg-forestDark/15 text-garg-forestDark font-extrabold' : 'bg-white/10 text-zinc-300'}">${count}</span>
+          `;
+          btn.onclick = () => window.navigateToCatalogue(cat);
+          sideList.appendChild(btn);
+
+          // Filter Pill
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = isActive
+            ? 'px-4 py-2 rounded-full text-xs font-bold bg-garg-forest text-white whitespace-nowrap shadow-xs transition-colors'
+            : 'px-4 py-2 rounded-full text-xs font-semibold bg-white border border-garg-line text-zinc-700 hover:border-garg-forest whitespace-nowrap transition-colors';
+          pill.textContent = cat === 'All' ? 'All Collections' : cat;
+          pill.onclick = () => window.navigateToCatalogue(cat);
+          pillWrap.appendChild(pill);
+        });
+      }
+
+      function renderCatalogue() {
+        renderSidebarAndPills();
+        const grid = $('catalogue-grid');
+        const emptyBox = $('catalogue-empty');
+        if (!grid || !emptyBox) return;
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = catalogue.filter((item) => {
+          if (activeCategory !== 'All' && item.category !== activeCategory) return false;
+          if (modeFilter === 'Custom' && item.mode !== 'Custom') return false;
+          if (modeFilter === 'Readymade' && item.mode !== 'Readymade') return false;
+          if (q) {
+            const hay = `${item.name} ${item.category} ${item.fabric}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if ($('catalogue-heading')) {
+          $('catalogue-heading').textContent = activeCategory === 'All' ? 'All Bespoke Collections' : activeCategory;
+        }
+        if ($('catalogue-count-label')) {
+          $('catalogue-count-label').textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'garment' : 'garments'}`;
+        }
+
+        grid.innerHTML = '';
+        if (filtered.length === 0) {
+          grid.classList.add('hidden');
+          emptyBox.classList.remove('hidden');
+          return;
+        }
+
+        grid.classList.remove('hidden');
+        emptyBox.classList.add('hidden');
+
+        filtered.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'bg-white rounded-3xl border border-garg-line overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between';
+
+          const mediaHTML = item.image
+            ? `<div class="w-full h-44 bg-garg-forestDark relative overflow-hidden">
+                 <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=''">
+               </div>`
+            : getCategoryArtworkSVG(item.category);
+
+          const modeBadge = item.mode === 'Custom'
+            ? '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-garg-gold/20 text-garg-forestDark">Custom Made-to-Measure</span>'
+            : '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900">Readymade</span>';
+
+          const stockBadge = item.inStock
+            ? `<span class="text-[11px] font-semibold text-emerald-700">● ${escapeHTML(item.days || '7-10 Days')}</span>`
+            : `<span class="text-[11px] font-semibold text-red-600">● Fabric Unavailable</span>`;
+
+          card.innerHTML = `
+            <div>
+              ${mediaHTML}
+              <div class="p-5">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-garg-goldDark">${escapeHTML(item.category)}</span>
+                  ${modeBadge}
+                </div>
+                <h3 class="font-serif text-lg font-bold text-garg-forestDark leading-snug">${escapeHTML(item.name)}</h3>
+                <p class="text-xs text-garg-muted mt-1.5 line-clamp-2">${escapeHTML(item.fabric)}</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-garg-line/70 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] text-garg-muted block">Starting at</span>
+                <span class="text-base font-extrabold text-garg-forest">₹${Number(item.price || 0).toLocaleString('en-IN')}</span>
+                <div class="mt-0.5">${stockBadge}</div>
+              </div>
+              <button type="button" ${item.inStock ? '' : 'disabled'} data-book-id="${escapeHTML(item.id)}"
+                class="book-garment-btn px-4 py-2.5 rounded-xl text-xs font-bold transition-colors ${item.inStock ? 'bg-garg-forest text-white hover:bg-garg-forestDark' : 'bg-zinc-200 text-zinc-400 cursor-not-allowed'}">
+                Customize &amp; Book
+              </button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('.book-garment-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-book-id');
+            window.openBespokeModal(id);
+          });
+        });
+      }
+
+      // ==================== NAVIGATION & AUTHENTICATION ====================
+      window.toggleSidebar = function () {
+        const sb = $('sidebar');
+        const bd = $('sidebar-backdrop');
+        if (!sb || !bd) return;
+        const isClosed = sb.classList.contains('-translate-x-full');
+        if (isClosed) {
+          sb.classList.remove('-translate-x-full');
+          bd.classList.remove('hidden');
+        } else {
+          sb.classList.add('-translate-x-full');
+          bd.classList.add('hidden');
+        }
+      };
+
+      window.scrollToCatalogue = function () {
+        const el = $('catalogue-controls');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      window.handleSearchInput = function () {
+        searchQuery = ($('search-input') && $('search-input').value) || '';
+        renderCatalogue();
+      };
+
+      window.handleModeFilterChange = function () {
+        modeFilter = ($('mode-filter') && $('mode-filter').value) || 'Custom';
+        renderCatalogue();
+      };
+
+      window.resetCatalogueFilters = function () {
+        activeCategory = 'All';
+        searchQuery = '';
+        modeFilter = 'Custom';
+        if ($('search-input')) $('search-input').value = '';
+        if ($('mode-filter')) $('mode-filter').value = 'Custom';
+        renderCatalogue();
+      };
+
+      window.navigateToCatalogue = function (cat) {
+        activeAppMode = 'catalogue';
+        activeCategory = cat || 'All';
+        if ($('view-admin')) $('view-admin').classList.add('hidden');
+        if ($('view-catalogue')) $('view-catalogue').classList.remove('hidden');
+
+        const adminBtn = $('nav-admin-btn');
+        if (adminBtn) {
+          adminBtn.classList.remove('bg-garg-gold', 'text-garg-forestDark');
+          adminBtn.classList.add('bg-garg-forest', 'text-white');
+        }
+
+        renderCatalogue();
+
+        if (window.innerWidth < 1024 && $('sidebar') && !$('sidebar').classList.contains('-translate-x-full')) {
+          window.toggleSidebar();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      function getStoredPassword() {
+        return localStorage.getItem(STORAGE_KEYS.PASS) || DEFAULT_PASS;
+      }
+
+      function requireAdminAuth(callback) {
+        if (sessionStorage.getItem(STORAGE_KEYS.SESSION) === '1') {
+          callback();
+          return;
+        }
+        pendingAuthCallback = callback;
+        if ($('auth-pass-input')) $('auth-pass-input').value = '';
+        if ($('auth-error-msg')) $('auth-error-msg').classList.add('hidden');
+        const modal = $('auth-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          setTimeout(() => { if ($('auth-pass-input')) $('auth-pass-input').focus(); }, 60);
+        }
+      }
+
+      window.submitAuthUnlock = function (e) {
+        e.preventDefault();
+        const entered = ($('auth-pass-input') && $('auth-pass-input').value) || '';
+        if (entered === getStoredPassword()) {
+          sessionStorage.setItem(STORAGE_KEYS.SESSION, '1');
+          const modal = $('auth-modal');
+          if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+          updateBadgesAndStatus();
+          if (typeof pendingAuthCallback === 'function') {
+            const cb = pendingAuthCallback;
+            pendingAuthCallback = null;
+            cb();
+          }
+        } else {
+          if ($('auth-error-msg')) $('auth-error-msg').classList.remove('hidden');
+        }
+      };
+
+      window.cancelAuthModal = function () {
+        pendingAuthCallback = null;
+        const modal = $('auth-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      };
+
+      window.lockAdminSession = function () {
+        sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+        updateBadgesAndStatus();
+        window.navigateToCatalogue('All');
+        showToast('Admin Panel locked.');
+      };
+
+      window.openAdminWorkspace = function (subTab) {
+        requireAdminAuth(() => {
+          activeAppMode = 'admin';
+          if ($('view-catalogue')) $('view-catalogue').classList.add('hidden');
+          if ($('view-admin')) $('view-admin').classList.remove('hidden');
+
+          const adminBtn = $('nav-admin-btn');
+          if (adminBtn) {
+            adminBtn.classList.remove('bg-garg-forest', 'text-white');
+            adminBtn.classList.add('bg-garg-gold', 'text-garg-forestDark');
+          }
+
+          renderSidebarAndPills();
+          window.switchAdminSubTab(subTab || 'billing');
+          renderAdminCatalogueTable();
+          renderAdminInquiriesList();
+          populateStoreSettingsForm();
+
+          if (window.innerWidth < 1024 && $('sidebar') && !$('sidebar').classList.contains('-translate-x-full')) {
+            window.toggleSidebar();
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          // Trigger New Orders Pop-up immediately on entering Admin Panel
+          window.showAdminWelcomeOrdersPopup(false);
+        });
+      };
+
+      // ==================== NEW ORDERS WELCOME POP-UP ====================
+      window.showAdminWelcomeOrdersPopup = function (forceShow) {
+        const totalOrders = inquiries.length;
+        const seenCount = Number(localStorage.getItem(STORAGE_KEYS.SEEN_ORDERS) || 0);
+        const newOrders = Math.max(0, totalOrders - seenCount);
+
+        if ($('welcome-new-orders-count')) $('welcome-new-orders-count').textContent = String(newOrders);
+        if ($('welcome-total-orders-count')) $('welcome-total-orders-count').textContent = String(totalOrders);
+
+        const subEl = $('admin-welcome-orders-subtitle');
+        const prevBox = $('welcome-latest-order-preview');
+
+        if (totalOrders === 0) {
+          if (subEl) subEl.textContent = 'अभी तक कोई कस्टमर ऑर्डर नहीं आया है।';
+          if (prevBox) prevBox.classList.add('hidden');
+        } else {
+          if (subEl) {
+            subEl.textContent = newOrders > 0
+              ? `आपके पास ${newOrders} नए ग्राहक ऑर्डर आए हैं!`
+              : `कुल ${totalOrders} ग्राहक ऑर्डर रिकॉर्ड में मौजूद हैं।`;
+          }
+          const latest = inquiries[0];
+          if (latest && prevBox) {
+            $('welcome-latest-order-title').textContent = `Latest: ${latest.custName} (${latest.custPhone})`;
+            $('welcome-latest-order-meta').textContent = `${latest.garmentName} • ${latest.fit} • ${latest.date}`;
+            prevBox.classList.remove('hidden');
+          }
+        }
+
+        // Update seen count
+        localStorage.setItem(STORAGE_KEYS.SEEN_ORDERS, String(totalOrders));
+        updateBadgesAndStatus();
+
+        const modal = $('admin-welcome-orders-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      };
+
+      window.closeAdminWelcomeOrdersModal = function () {
+        const modal = $('admin-welcome-orders-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      };
+
+      window.goToOrdersFromWelcomePopup = function () {
+        window.closeAdminWelcomeOrdersModal();
+        window.switchAdminSubTab('inquiries');
+      };
+
+      window.switchAdminSubTab = function (tab) {
+        const tabs = ['billing', 'catalogue', 'inquiries', 'settings'];
+        tabs.forEach((t) => {
+          const panel = $('admin-panel-' + t);
+          const btn = $('subtab-' + t);
+          if (panel) {
+            if (t === tab) panel.classList.remove('hidden');
+            else panel.classList.add('hidden');
+          }
+          if (btn) {
+            if (t === tab) {
+              btn.classList.remove('bg-white', 'border', 'border-garg-line', 'text-zinc-700');
+              btn.classList.add('bg-garg-forest', 'text-white');
+            } else {
+              btn.classList.remove('bg-garg-forest', 'text-white');
+              btn.classList.add('bg-white', 'border', 'border-garg-line', 'text-zinc-700');
+            }
+          }
+        });
+      };
+
+      // ==================== BESPOKE CUSTOMER ORDER MODAL ====================
+      window.openBespokeModal = function (productId) {
+        const sel = $('bespoke-garment-select');
+        if (sel) {
+          sel.innerHTML = '';
+          catalogue.forEach((item) => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = `${item.name} (${item.category}) — ₹${item.price}`;
+            sel.appendChild(opt);
+          });
+          if (productId) sel.value = productId;
+        }
+
+        const chosen = catalogue.find(x => x.id === productId) || catalogue[0];
+        if (chosen && $('bespoke-modal-title')) {
+          $('bespoke-modal-title').textContent = productId ? chosen.name : 'Book Bespoke Measurement';
+        }
+
+        // Reset measurement preference to In-Store Appointment
+        if ($('bespoke-meas-mode')) $('bespoke-meas-mode').value = 'In-Store Appointment';
+        window.toggleBespokeMeasurementInputs();
+
+        const modal = $('bespoke-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      };
+
+      window.closeBespokeModal = function () {
+        const modal = $('bespoke-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      };
+
+      window.toggleBespokeMeasurementInputs = function () {
+        const mode = ($('bespoke-meas-mode') && $('bespoke-meas-mode').value) || '';
+        const box = $('bespoke-meas-fields');
+        if (!box) return;
+        if (mode === 'Enter Measurements Now') box.classList.remove('hidden');
+        else box.classList.add('hidden');
+      };
+
+      window.submitBespokeOrder = function (e) {
+        e.preventDefault();
+        const garmentId = ($('bespoke-garment-select') && $('bespoke-garment-select').value) || '';
+        const garment = catalogue.find(x => x.id === garmentId) || { name: 'Custom Tailoring', price: 0 };
+
+        const measMode = $('bespoke-meas-mode').value;
+        let measText = measMode;
+        if (measMode === 'Enter Measurements Now') {
+          const c = $('m-chest').value.trim();
+          const w = $('m-waist').value.trim();
+          const s = $('m-shoulder').value.trim();
+          const sl = $('m-sleeve').value.trim();
+          const l = $('m-length').value.trim();
+          measText = `Custom Inches — Chest:${c || '-'}, Waist:${w || '-'}, Shoulder:${s || '-'}, Sleeve:${sl || '-'}, Length:${l || '-'}`;
+        }
+
+        const orderObj = {
+          id: 'ORD-' + String(Date.now()).slice(-5),
+          date: formatISOToDDMMYYYY(getTodayISO()),
+          garmentName: garment.name,
+          garmentPrice: Number(garment.price) || 0,
+          custName: $('bespoke-cust-name').value.trim(),
+          custPhone: $('bespoke-cust-phone').value.trim(),
+          fit: $('bespoke-fit').value,
+          fabricSource: $('bespoke-fabric-source').value,
+          measurement: measText,
+          notes: $('bespoke-notes').value.trim(),
+          status: 'New'
+        };
+
+        inquiries.unshift(orderObj);
+        writeJSON(STORAGE_KEYS.INQUIRIES, inquiries);
+        updateBadgesAndStatus();
+
+        // Reset form fields
+        $('bespoke-cust-name').value = '';
+        $('bespoke-cust-phone').value = '';
+        $('bespoke-notes').value = '';
+        window.closeBespokeModal();
+        showToast('Bespoke booking confirmed! Our master tailor will connect with you.');
+      };
+
+      // ==================== ADMIN CATALOGUE MANAGER ====================
+      function renderAdminCatalogueTable() {
+        const tbody = $('admin-catalogue-tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        catalogue.forEach((item) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-garg-ivory/60';
+          tr.innerHTML = `
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-garg-forestDark">${escapeHTML(item.name)}</div>
+              <div class="text-[11px] text-garg-muted">${escapeHTML(item.fabric)}</div>
+            </td>
+            <td class="py-3.5 px-4 font-medium">${escapeHTML(item.category)}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${item.mode === 'Custom' ? 'bg-garg-gold/20 text-garg-forestDark' : 'bg-zinc-100 text-zinc-700'}">
+                ${escapeHTML(item.mode)}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 font-extrabold text-garg-forest">₹${Number(item.price || 0).toLocaleString('en-IN')}</td>
+            <td class="py-3.5 px-4">
+              <button type="button" data-toggle-id="${escapeHTML(item.id)}" class="toggle-stock-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ${item.inStock ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                ${item.inStock ? 'In Stock' : 'Out of Stock'}
+              </button>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+              <button type="button" data-edit-id="${escapeHTML(item.id)}" class="edit-prod-btn px-3 py-1.5 rounded-lg bg-garg-ivory border border-garg-line text-xs font-bold text-garg-forest hover:bg-zinc-100">Edit</button>
+              <button type="button" data-del-id="${escapeHTML(item.id)}" class="del-prod-btn px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100">Delete</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.toggle-stock-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-toggle-id');
+            const idx = catalogue.findIndex(x => x.id === id);
+            if (idx >= 0) {
+              catalogue[idx].inStock = !catalogue[idx].inStock;
+              writeJSON(STORAGE_KEYS.CATALOGUE, catalogue);
+              renderAdminCatalogueTable();
+              renderCatalogue();
+              showToast('Availability updated.');
+            }
+          });
+        });
+
+        tbody.querySelectorAll('.edit-prod-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            window.openProductFormModal(btn.getAttribute('data-edit-id'));
+          });
+        });
+
+        tbody.querySelectorAll('.del-prod-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-id');
+            catalogue = catalogue.filter(x => x.id !== id);
+            writeJSON(STORAGE_KEYS.CATALOGUE, catalogue);
+            renderAdminCatalogueTable();
+            renderCatalogue();
+            showToast('Garment removed from catalogue.');
+          });
+        });
+      }
+
+      window.openProductFormModal = function (editId) {
+        const existing = editId ? catalogue.find(x => x.id === editId) : null;
+        $('prod-modal-title').textContent = existing ? 'Edit Bespoke Garment' : 'Add New Bespoke Garment';
+        $('prod-edit-id').value = existing ? existing.id : '';
+        $('prod-name').value = existing ? existing.name : '';
+        $('prod-category').value = existing ? existing.category : 'Formals & Suits';
+        $('prod-mode').value = existing ? existing.mode : 'Custom';
+        $('prod-price').value = existing ? existing.price : '';
+        $('prod-days').value = existing ? existing.days : '7-10 Days';
+        $('prod-fabric').value = existing ? existing.fabric : '';
+        $('prod-img').value = existing ? (existing.image || '') : '';
+        $('prod-image-file').value = '';
+        $('prod-image-upload-name').textContent = 'No image selected';
+        $('prod-stock').value = existing ? String(existing.inStock) : 'true';
+
+        const modal = $('product-form-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      };
+
+      window.closeProductFormModal = function () {
+        const modal = $('product-form-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      };
+
+      window.previewGarmentImageUpload = function (e) {
+        const file = e.target.files && e.target.files[0];
+        $('prod-image-upload-name').textContent = file ? file.name : 'No image selected';
+      };
+
+      window.saveProductFromForm = async function (e) {
+        e.preventDefault();
+        const editId = $('prod-edit-id').value.trim();
+        let imageValue = $('prod-img').value.trim();
+        const imageFile = $('prod-image-file').files && $('prod-image-file').files[0];
+
+        if (imageFile) {
+          try {
+            imageValue = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onerror = reject;
+              reader.onload = () => {
+                const img = new Image();
+                img.onerror = reject;
+                img.onload = () => {
+                  const maxSide = 1000;
+                  const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                  const canvas = document.createElement('canvas');
+                  canvas.width = Math.max(1, Math.round(img.width * scale));
+                  canvas.height = Math.max(1, Math.round(img.height * scale));
+                  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                  resolve(canvas.toDataURL('image/jpeg', 0.82));
+                };
+                img.src = reader.result;
+              };
+              reader.readAsDataURL(imageFile);
+            });
+          } catch (err) {
+            showToast('Image could not be loaded. Please choose another image.');
+            return;
+          }
+        } else if (!imageValue && editId) {
+          const previous = catalogue.find(x => x.id === editId);
+          imageValue = previous ? (previous.image || '') : '';
+        }
+
+        const itemData = {
+          id: editId || ('garg-' + Date.now()),
+          name: $('prod-name').value.trim(),
+          category: $('prod-category').value,
+          mode: $('prod-mode').value,
+          price: Number($('prod-price').value) || 0,
+          days: $('prod-days').value.trim() || '7-10 Days',
+          fabric: $('prod-fabric').value.trim(),
+          image: imageValue,
+          inStock: $('prod-stock').value === 'true'
+        };
+
+        if (editId) {
+          const idx = catalogue.findIndex(x => x.id === editId);
+          if (idx >= 0) catalogue[idx] = itemData;
+        } else {
+          catalogue.unshift(itemData);
+        }
+
+        writeJSON(STORAGE_KEYS.CATALOGUE, catalogue);
+        window.closeProductFormModal();
+        renderAdminCatalogueTable();
+        renderCatalogue();
+        showToast(editId ? 'Garment updated!' : 'New garment added to catalogue!');
+      };
+
+      // ==================== ADMIN CUSTOMER ORDERS & ONE-CLICK BILLING ====================
+      function renderAdminInquiriesList() {
+        const wrap = $('admin-inquiries-list');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+
+        if (inquiries.length === 0) {
+          wrap.innerHTML = `
+            <div class="bg-white rounded-3xl border border-garg-line p-10 text-center">
+              <p class="font-serif text-lg font-bold text-garg-forestDark">No Customer Orders Yet</p>
+              <p class="text-xs text-garg-muted mt-1">When clients submit a Customize &amp; Book request from the catalogue, it appears here.</p>
+            </div>
+          `;
+          return;
+        }
+
+        inquiries.forEach((ord) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-3xl border border-garg-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4';
+          card.innerHTML = `
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-garg-gold/25 text-garg-forestDark">${escapeHTML(ord.id)}</span>
+                <span class="text-xs font-bold text-garg-muted">${escapeHTML(ord.date)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">${escapeHTML(ord.status || 'New')}</span>
+              </div>
+              <h4 class="font-bold text-base text-garg-forestDark">${escapeHTML(ord.custName)} — <span class="text-garg-forest">${escapeHTML(ord.custPhone)}</span></h4>
+              <p class="text-xs font-semibold text-zinc-800">Garment: ${escapeHTML(ord.garmentName)} (₹${Number(ord.garmentPrice || 0).toLocaleString('en-IN')}) • ${escapeHTML(ord.fit)}</p>
+              <p class="text-xs text-garg-muted">Fabric: ${escapeHTML(ord.fabricSource)} | Measurement: ${escapeHTML(ord.measurement)}</p>
+              ${ord.notes ? `<p class="text-xs text-zinc-600 italic">Notes: "${escapeHTML(ord.notes)}"</p>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" data-bill-order="${escapeHTML(ord.id)}" class="create-bill-from-order-btn px-4 py-2.5 rounded-xl bg-garg-forest text-white text-xs font-bold hover:bg-garg-forestDark transition-colors">
+                🧾 Create Bill
+              </button>
+              <button type="button" data-del-order="${escapeHTML(ord.id)}" class="del-order-btn px-3 py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100">
+                Delete
+              </button>
+            </div>
+          `;
+          wrap.appendChild(card);
+        });
+
+        wrap.querySelectorAll('.create-bill-from-order-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const ord = inquiries.find(x => x.id === btn.getAttribute('data-bill-order'));
+            if (!ord) return;
+            window.switchAdminSubTab('billing');
+            window.switchBillTab('bill');
+            if ($('customer')) $('customer').value = ord.custName;
+            if ($('phone')) $('phone').value = ord.custPhone;
+            if ($('rows')) {
+              $('rows').innerHTML = '';
+              window.addRow(ord.garmentName, 1, ord.garmentPrice || '');
+            }
+            if ($('notes')) {
+              $('notes').value = `${ord.fit} | ${ord.measurement}${ord.notes ? ' | ' + ord.notes : ''}`;
+            }
+            window.calculate();
+            showToast('Order details loaded into Bill Generator!');
+          });
+        });
+
+        wrap.querySelectorAll('.del-order-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-order');
+            inquiries = inquiries.filter(x => x.id !== id);
+            writeJSON(STORAGE_KEYS.INQUIRIES, inquiries);
+            updateBadgesAndStatus();
+            renderAdminInquiriesList();
+            showToast('Order deleted.');
+          });
+        });
+      }
+
+      window.markAllInquiriesSeen = function () {
+        localStorage.setItem(STORAGE_KEYS.SEEN_ORDERS, String(inquiries.length));
+        updateBadgesAndStatus();
+        showToast('All customer orders marked as seen.');
+      };
+
+      // ==================== STORE SETTINGS ====================
+      function populateStoreSettingsForm() {
+        if ($('set-headline')) $('set-headline').value = storeSettings.headline;
+        if ($('set-subheadline')) $('set-subheadline').value = storeSettings.subheadline;
+        if ($('set-whatsapp')) $('set-whatsapp').value = storeSettings.whatsappPhone;
+      }
+
+      window.saveStoreSettings = function (e) {
+        e.preventDefault();
+        storeSettings.headline = $('set-headline').value.trim() || DEFAULT_SETTINGS.headline;
+        storeSettings.subheadline = $('set-subheadline').value.trim() || DEFAULT_SETTINGS.subheadline;
+        storeSettings.whatsappPhone = $('set-whatsapp').value.trim() || DEFAULT_SETTINGS.whatsappPhone;
+        writeJSON(STORAGE_KEYS.SETTINGS, storeSettings);
+        applyStoreSettingsToUI();
+        showToast('Store settings saved!');
+      };
+
+      window.resetDefaultCatalogue = function () {
+        catalogue = DEFAULT_CATALOGUE.slice();
+        writeJSON(STORAGE_KEYS.CATALOGUE, catalogue);
+        renderAdminCatalogueTable();
+        renderCatalogue();
+        showToast('Default 8 men’s bespoke garments restored.');
+      };
+
+      // ==================== CHANGE PASSWORD MODAL ====================
+      window.openChangePasswordModal = function () {
+        if ($('cp-old')) $('cp-old').value = '';
+        if ($('cp-new')) $('cp-new').value = '';
+        if ($('cp-err')) $('cp-err').classList.add('hidden');
+        const modal = $('change-pass-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      };
+
+      window.closeChangePasswordModal = function () {
+        const modal = $('change-pass-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      };
+
+      window.submitChangePassword = function (e) {
+        e.preventDefault();
+        const oldP = $('cp-old').value;
+        const newP = $('cp-new').value.trim();
+        const err = $('cp-err');
+        if (oldP !== getStoredPassword()) {
+          err.textContent = 'पुराना पासवर्ड गलत है!';
+          err.classList.remove('hidden');
+          return;
+        }
+        if (newP.length < 4) {
+          err.textContent = 'नया पासवर्ड कम से कम 4 अक्षरों का होना चाहिए।';
+          err.classList.remove('hidden');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.PASS, newP);
+        window.closeChangePasswordModal();
+        showToast('पासवर्ड सफलतापूर्वक बदल दिया गया है!');
+      };
+
+      // ==================== INTEGRATED BILL GENERATOR & SALES REPORT ====================
+      function formatISOToDDMMYYYY(iso) {
+        if (!iso) return '';
+        if (iso.length === 10 && iso[4] === '-') {
+          const p = iso.split('-');
+          return `${p[2]}-${p[1]}-${p[0]}`;
+        }
+        return iso;
+      }
+
+      function formatDDMMYYYYToISO(dmy) {
+        if (!dmy) return '';
+        if (dmy.length === 10 && dmy[2] === '-') {
+          const p = dmy.split('-');
+          return `${p[2]}-${p[1]}-${p[0]}`;
+        }
+        return dmy;
+      }
+
+      function formatYYYYMMToMMYYYY(ym) {
+        if (!ym) return '';
+        if (ym.length === 7 && ym[4] === '-') {
+          const p = ym.split('-');
+          return `${p[1]}-${p[0]}`;
+        }
+        return ym;
+      }
+
+      function getTodayISO() {
+        const d = new Date();
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      }
+
+      window.openPicker = function (inputId) {
+        const el = $(inputId);
+        if (el && typeof el.showPicker === 'function') {
+          try { el.showPicker(); } catch (e) {}
+        }
+      };
+
+      window.syncDateDisplay = function (inputId, viewId) {
+        const inp = $(inputId);
+        const view = $(viewId);
+        if (!inp || !view) return;
+        if (inp.value) {
+          view.textContent = formatISOToDDMMYYYY(inp.value);
+          view.classList.remove('empty');
+        } else {
+          view.textContent = 'तारीख चुनें';
+          view.classList.add('empty');
+        }
+      };
+
+      window.syncMonthDisplay = function (inputId, viewId) {
+        const inp = $(inputId);
+        const view = $(viewId);
+        if (!inp || !view) return;
+        if (inp.value) {
+          view.textContent = formatYYYYMMToMMYYYY(inp.value);
+          view.classList.remove('empty');
+        } else {
+          view.textContent = 'महीना चुनें';
+          view.classList.add('empty');
+        }
+      };
+
+      window.switchBillTab = function (tab) {
+        if (tab === 'bill') {
+          if ($('billSection')) $('billSection').style.display = 'block';
+          if ($('reportSection')) $('reportSection').style.display = 'none';
+          if ($('tabBillBtn')) $('tabBillBtn').classList.add('active');
+          if ($('tabRepBtn')) $('tabRepBtn').classList.remove('active');
+          if ($('headerDocType')) $('headerDocType').textContent = 'BILL / रसीद';
+        } else {
+          if ($('billSection')) $('billSection').style.display = 'none';
+          if ($('reportSection')) $('reportSection').style.display = 'block';
+          if ($('tabBillBtn')) $('tabBillBtn').classList.remove('active');
+          if ($('tabRepBtn')) $('tabRepBtn').classList.add('active');
+          if ($('headerDocType')) $('headerDocType').textContent = 'SALES REPORT / बिक्री रिपोर्ट';
+          window.renderReport();
+        }
+      };
+
+      window.addRow = function (desc = '', qty = 1, rate = '') {
+        const tbody = $('rows');
+        if (!tbody) return;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input class="desc" placeholder="जैसे सूट / पैंट सिलाई" value="${escapeHTML(desc)}"></td>
+          <td><input class="qty" type="number" min="0" step="1" value="${qty}"></td>
+          <td><input class="rate" type="number" min="0" step="0.01" value="${rate}" placeholder="0"></td>
+          <td class="bill-amount">₹0.00</td>
+          <td class="remove-col"><button type="button" class="bill-btn danger" aria-label="हटाएं">×</button></td>
+        `;
+        tr.querySelector('.qty').addEventListener('input', window.calculate);
+        tr.querySelector('.rate').addEventListener('input', window.calculate);
+        tr.querySelector('.desc').addEventListener('input', window.calculate);
+        tr.querySelector('.danger').addEventListener('click', () => {
+          tr.remove();
+          window.calculate();
+        });
+        tbody.appendChild(tr);
+        window.calculate();
+      };
+
+      window.calculate = function () {
+        const tbody = $('rows');
+        if (!tbody) return { grand: 0, advance: 0, balance: 0 };
+        let grand = 0;
+        [...tbody.rows].forEach((tr) => {
+          const q = Number(tr.querySelector('.qty').value) || 0;
+          const r = Number(tr.querySelector('.rate').value) || 0;
+          const amt = q * r;
+          grand += amt;
+          tr.querySelector('.bill-amount').textContent = money(amt);
+        });
+        const advance = Math.max(0, Number($('advance') && $('advance').value) || 0);
+        const balance = Math.max(0, grand - advance);
+        if ($('grand')) $('grand').textContent = money(grand);
+        if ($('balance')) $('balance').textContent = money(balance);
+        return { grand, advance, balance };
+      };
+
+      function getSavedBills() {
+        return readJSON(STORAGE_KEYS.BILL_HISTORY, []);
+      }
+
+      function saveCurrentBillToHistory(silent) {
+        const calc = window.calculate();
+        const tbody = $('rows');
+        const items = tbody ? [...tbody.rows].map((tr) => ({
+          desc: tr.querySelector('.desc').value.trim(),
+          qty: Number(tr.querySelector('.qty').value) || 0,
+          rate: Number(tr.querySelector('.rate').value) || 0
+        })).filter(it => it.desc || it.rate > 0) : [];
+
+        if (items.length === 0 && calc.grand === 0) {
+          if (!silent) showToast('कृपया पहले सिलाई / काम का विवरण और रेट भरें।');
+          return false;
+        }
+
+        const billNoVal = ($('billNo') && $('billNo').value.trim()) || '';
+        if (!billNoVal) {
+          if (!silent) showToast('कृपया बिल नंबर दर्ज करें।');
+          return false;
+        }
+
+        const billObj = {
+          billNo: billNoVal,
+          date: formatISOToDDMMYYYY(($('date') && $('date').value) || getTodayISO()),
+          customer: ($('customer') && $('customer').value.trim()) || 'ग्राहक',
+          phone: ($('phone') && $('phone').value.trim()) || '',
+          items: items,
+          grand: calc.grand,
+          advance: calc.advance,
+          balance: calc.balance,
+          delivery: formatISOToDDMMYYYY(($('delivery') && $('delivery').value) || ''),
+          payment: ($('payment') && $('payment').value.trim()) || '',
+          notes: ($('notes') && $('notes').value.trim()) || ''
+        };
+
+        const history = getSavedBills();
+        const idx = history.findIndex(b => b.billNo === billObj.billNo);
+        if (idx >= 0) history[idx] = billObj;
+        else history.unshift(billObj);
+
+        writeJSON(STORAGE_KEYS.BILL_HISTORY, history);
+        if (!silent) showToast(`बिल ${billObj.billNo} सुरक्षित सेव हो गया है!`);
+        return true;
+      }
+
+      window.saveBillOnly = function () {
+        saveCurrentBillToHistory(false);
+      };
+
+      function buildBillWhatsAppText() {
+        window.calculate();
+        const shop = ($('shopName') && $('shopName').value.trim()) || 'GARG TAILOR & SELECTION';
+        const dateStr = formatISOToDDMMYYYY($('date').value);
+        const delivStr = formatISOToDDMMYYYY($('delivery').value);
+        const lines = [...$('rows').rows].map((tr, i) => {
+          const d = tr.querySelector('.desc').value || 'सिलाई कार्य';
+          const q = Number(tr.querySelector('.qty').value) || 0;
+          const r = Number(tr.querySelector('.rate').value) || 0;
+          return `${i + 1}. ${d} — ${q} नग × ${money(r)} = ${money(q * r)}`;
+        });
+        return `*${shop}*\n_EXCELLENCE & QUALITY_\n${$('shopAddress').value ? 'पता: ' + $('shopAddress').value + '\n' : ''}${$('shopPhone').value ? 'मोबाइल न.: ' + $('shopPhone').value + '\n' : ''}\n*सिलाई बिल / रसीद*\nबिल नंबर: ${$('billNo').value}\nतारीख: ${dateStr}\nनाम: ${$('customer').value || '-'}\n\n*काम का विवरण:*\n${lines.join('\n')}\n\n*कुल रकम: ${$('grand').textContent}*\nएडवांस: ${money($('advance').value)}\n*बाकी रकम: ${$('balance').textContent}*\nडिलीवरी: ${delivStr || '-'}\nपेमेंट: ${$('payment').value || '-'}\n${$('notes').value ? 'नोट: ' + $('notes').value + '\n' : ''}\n${shop} की तरफ से धन्यवाद! 🙏`;
+      }
+
+      window.saveAndWhatsApp = function () {
+        saveCurrentBillToHistory(true);
+        const phone = ($('phone').value || '').replace(/\D/g, '');
+        const text = encodeURIComponent(buildBillWhatsAppText());
+        const url = 'https://wa.me/' + (phone ? ((phone.length === 10 ? '91' : '') + phone) : '') + '?text=' + text;
+        window.open(url, '_blank');
+      };
+
+      window.saveAndPrint = function () {
+        saveCurrentBillToHistory(true);
+        window.print();
+      };
+
+      window.newBill = function () {
+        if ($('rows')) $('rows').innerHTML = '';
+        window.addRow();
+        if ($('customer')) $('customer').value = '';
+        if ($('phone')) $('phone').value = '';
+        if ($('advance')) $('advance').value = 0;
+        if ($('payment')) $('payment').value = '';
+        if ($('notes')) $('notes').value = '';
+        if ($('date')) {
+          $('date').value = getTodayISO();
+          window.syncDateDisplay('date', 'dateView');
+        }
+        if ($('delivery')) {
+          $('delivery').value = '';
+          window.syncDateDisplay('delivery', 'deliveryView');
+        }
+        let n = Number(localStorage.getItem(STORAGE_KEYS.BILL_COUNTER) || 1) + 1;
+        localStorage.setItem(STORAGE_KEYS.BILL_COUNTER, String(n));
+        if ($('billNo')) $('billNo').value = 'GT-' + String(n).padStart(4, '0');
+        showToast('नया बिल तैयार है।');
+      };
+
+      function loadInitialBillNumber() {
+        let n = Number(localStorage.getItem(STORAGE_KEYS.BILL_COUNTER) || 1);
+        localStorage.setItem(STORAGE_KEYS.BILL_COUNTER, String(n));
+        if ($('billNo')) $('billNo').value = 'GT-' + String(n).padStart(4, '0');
+      }
+
+      window.toggleFilterInputs = function () {
+        const t = ($('repType') && $('repType').value) || 'month';
+        if ($('dayFilterBox')) $('dayFilterBox').style.display = t === 'day' ? 'block' : 'none';
+        if ($('monthFilterBox')) $('monthFilterBox').style.display = t === 'month' ? 'block' : 'none';
+      };
+
+      window.renderReport = function () {
+        const t = ($('repType') && $('repType').value) || 'month';
+        const selDateDDMMYYYY = formatISOToDDMMYYYY(($('repDate') && $('repDate').value) || '');
+        const selMonthMMYYYY = formatYYYYMMToMMYYYY(($('repMonth') && $('repMonth').value) || '');
+        const q = (($('repSearch') && $('repSearch').value) || '').trim().toLowerCase();
+        const all = getSavedBills();
+
+        const filtered = all.filter((b) => {
+          const bDateDMY = formatISOToDDMMYYYY(b.date || '');
+          if (t === 'day' && selDateDDMMYYYY && bDateDMY !== selDateDDMMYYYY) return false;
+          if (t === 'month' && selMonthMMYYYY) {
+            const parts = bDateDMY.split('-');
+            const bMonth = parts.length === 3 ? `${parts[1]}-${parts[2]}` : '';
+            if (bMonth !== selMonthMMYYYY) return false;
+          }
+          if (q && !(String(b.customer || '').toLowerCase().includes(q) || String(b.billNo || '').toLowerCase().includes(q) || String(b.phone || '').includes(q))) {
+            return false;
+          }
+          return true;
+        });
+
+        if ($('repHeading')) {
+          if (t === 'day') $('repHeading').textContent = 'दैनिक बिक्री रिपोर्ट (' + (selDateDDMMYYYY || 'आज') + ')';
+          else if (t === 'month') $('repHeading').textContent = 'मासिक बिक्री रिपोर्ट (' + (selMonthMMYYYY || 'इस महीने') + ')';
+          else $('repHeading').textContent = 'संपूर्ण बिक्री रिपोर्ट (सभी बिल)';
+        }
+
+        let totSales = 0, totPaid = 0, totDue = 0;
+        const tbody = $('repRows');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        filtered.forEach((b) => {
+          totSales += Number(b.grand) || 0;
+          totPaid += Number(b.advance) || 0;
+          totDue += Number(b.balance) || 0;
+
+          const tr = document.createElement('tr');
+          const dueBadge = b.balance > 0
+            ? `<span class="bill-badge pend">${money(b.balance)}</span>`
+            : `<span class="bill-badge paid">चुक्ता</span>`;
+
+          tr.innerHTML = `
+            <td><strong>${escapeHTML(b.billNo)}</strong></td>
+            <td>${escapeHTML(formatISOToDDMMYYYY(b.date) || '-')}</td>
+            <td>${escapeHTML(b.customer)}<br><span style="font-size:11px;color:var(--muted)">${escapeHTML(b.phone || '')}</span></td>
+            <td><strong>${money(b.grand)}</strong></td>
+            <td>${money(b.advance)}</td>
+            <td>${dueBadge}</td>
+            <td class="no-print" style="white-space:nowrap">
+              <button type="button" data-open-bill="${escapeHTML(b.billNo)}" class="open-bill-btn bill-btn light" style="padding:5px 8px;font-size:12px">खोलें</button>
+              <button type="button" data-del-bill="${escapeHTML(b.billNo)}" class="del-bill-btn bill-btn danger" style="padding:5px 8px;font-size:12px">×</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.open-bill-btn').forEach((btn) => {
+          btn.addEventListener('click', () => loadBillForEdit(btn.getAttribute('data-open-bill')));
+        });
+
+        tbody.querySelectorAll('.del-bill-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const bNo = btn.getAttribute('data-del-bill');
+            const updated = getSavedBills().filter(x => x.billNo !== bNo);
+            writeJSON(STORAGE_KEYS.BILL_HISTORY, updated);
+            window.renderReport();
+            showToast(`बिल ${bNo} हटा दिया गया।`);
+          });
+        });
+
+        if ($('statCount')) $('statCount').textContent = String(filtered.length);
+        if ($('statTotal')) $('statTotal').textContent = money(totSales);
+        if ($('statPaid')) $('statPaid').textContent = money(totPaid);
+        if ($('statDue')) $('statDue').textContent = money(totDue);
+        if ($('noRepMsg')) $('noRepMsg').style.display = filtered.length === 0 ? 'block' : 'none';
+      };
+
+      function loadBillForEdit(billNo) {
+        const b = getSavedBills().find(x => x.billNo === billNo);
+        if (!b) return;
+        $('billNo').value = b.billNo;
+        $('date').value = formatDDMMYYYYToISO(b.date || '');
+        window.syncDateDisplay('date', 'dateView');
+        $('customer').value = b.customer;
+        $('phone').value = b.phone || '';
+        $('advance').value = b.advance || 0;
+        $('delivery').value = formatDDMMYYYYToISO(b.delivery || '');
+        window.syncDateDisplay('delivery', 'deliveryView');
+        $('payment').value = b.payment || '';
+        $('notes').value = b.notes || '';
+        $('rows').innerHTML = '';
+        if (b.items && b.items.length) {
+          b.items.forEach(it => window.addRow(it.desc, it.qty, it.rate));
+        } else {
+          window.addRow();
+        }
+        window.calculate();
+        window.switchBillTab('bill');
+      }
+
+      window.exportBackup = function () {
+        const data = {
+          shopInfo: localStorage.getItem(STORAGE_KEYS.SHOP_INFO),
+          billCounter: localStorage.getItem(STORAGE_KEYS.BILL_COUNTER),
+          history: getSavedBills(),
+          catalogue: catalogue,
+          inquiries: inquiries
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'GARG_Tailor_Backup_' + formatISOToDDMMYYYY(getTodayISO()) + '.json';
+        a.click();
+      };
+
+      window.importBackup = function (input) {
+        const file = input && input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (data.history) writeJSON(STORAGE_KEYS.BILL_HISTORY, data.history);
+            if (data.billCounter) localStorage.setItem(STORAGE_KEYS.BILL_COUNTER, data.billCounter);
+            if (data.shopInfo) localStorage.setItem(STORAGE_KEYS.SHOP_INFO, data.shopInfo);
+            if (Array.isArray(data.catalogue)) {
+              catalogue = data.catalogue;
+              writeJSON(STORAGE_KEYS.CATALOGUE, catalogue);
+              renderCatalogue();
+              renderAdminCatalogueTable();
+            }
+            if (Array.isArray(data.inquiries)) {
+              inquiries = data.inquiries;
+              writeJSON(STORAGE_KEYS.INQUIRIES, inquiries);
+              updateBadgesAndStatus();
+              renderAdminInquiriesList();
+            }
+            window.renderReport();
+            showToast('बैकअप सफलतापूर्वक रिस्टोर हो गया है!');
+          } catch (e) {
+            showToast('गलत बैकअप फ़ाइल!');
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      // Shop Header & Logo Sync
+      function updateShopHeader() {
+        const name = ($('shopName') && $('shopName').value.trim()) || 'GARG TAILOR & SELECTION';
+        if ($('shopTitle')) $('shopTitle').textContent = name.toUpperCase();
+        if ($('footerShopName')) $('footerShopName').textContent = name;
+        if ($('shopAddressView')) $('shopAddressView').textContent = ($('shopAddress') && $('shopAddress').value.trim()) || '';
+        const ph = ($('shopPhone') && $('shopPhone').value.trim()) || '';
+        if ($('shopPhoneView')) $('shopPhoneView').textContent = ph ? 'मोबाइल: ' + ph : '';
+      }
+
+      function saveShopInfo() {
+        const info = {
+          name: $('shopName') ? $('shopName').value : 'GARG TAILOR & SELECTION',
+          phone: $('shopPhone') ? $('shopPhone').value : '',
+          address: $('shopAddress') ? $('shopAddress').value : '',
+          logo: localStorage.getItem(STORAGE_KEYS.SHOP_LOGO) || ''
+        };
+        writeJSON(STORAGE_KEYS.SHOP_INFO, info);
+        updateShopHeader();
+      }
+
+      function applyShopLogo(src) {
+        if (!src) return;
+        if ($('logoImage')) $('logoImage').src = src;
+        if ($('logoPreview')) $('logoPreview').style.display = 'block';
+        if ($('defaultBillCrest')) $('defaultBillCrest').style.display = 'none';
+        if ($('sidebar-custom-logo-img')) $('sidebar-custom-logo-img').src = src;
+        if ($('sidebar-custom-logo-wrap')) $('sidebar-custom-logo-wrap').classList.remove('hidden');
+      }
+
+      function initBillingSystem() {
+        const info = readJSON(STORAGE_KEYS.SHOP_INFO, {});
+        if ($('shopName')) $('shopName').value = info.name || 'GARG TAILOR & SELECTION';
+        if ($('shopPhone')) $('shopPhone').value = info.phone || '';
+        if ($('shopAddress')) $('shopAddress').value = info.address || '';
+        const logo = localStorage.getItem(STORAGE_KEYS.SHOP_LOGO) || info.logo;
+        if (logo) applyShopLogo(logo);
+        updateShopHeader();
+
+        ['shopName', 'shopPhone', 'shopAddress'].forEach((id) => {
+          if ($(id)) $(id).addEventListener('input', saveShopInfo);
+        });
+
+        if ($('logoFile')) {
+          $('logoFile').addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            if (file.size > 1500000) {
+              showToast('कृपया 1.5 MB से छोटी लोगो इमेज चुनें।');
+              this.value = '';
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              localStorage.setItem(STORAGE_KEYS.SHOP_LOGO, reader.result);
+              applyShopLogo(reader.result);
+              showToast('कस्टम लोगो अपडेट हो गया!');
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        const todayISO = getTodayISO();
+        if ($('date')) {
+          $('date').value = todayISO;
+          window.syncDateDisplay('date', 'dateView');
+        }
+        window.syncDateDisplay('delivery', 'deliveryView');
+        if ($('repDate')) {
+          $('repDate').value = todayISO;
+          window.syncDateDisplay('repDate', 'repDateView');
+        }
+        if ($('repMonth')) {
+          $('repMonth').value = todayISO.slice(0, 7);
+          window.syncMonthDisplay('repMonth', 'repMonthView');
+        }
+
+        loadInitialBillNumber();
+        window.addRow();
+      }
+
+      // Boot Application Cleanly on DOMContentLoaded
+      window.addEventListener('DOMContentLoaded', () => {
+        loadAllState();
+        applyStoreSettingsToUI();
+        initBillingSystem();
+        updateBadgesAndStatus();
+        renderCatalogue();
+      });
+    })();
+  </script>
+</body>
+</html>
